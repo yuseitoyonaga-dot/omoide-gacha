@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>思い出ガチャ</title>
+<meta name="theme-color" content="#0e2a1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="思い出ガチャ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e2a1e;--deep:#081a12;--ink:#f6f2ea;--red:#d8202f;--redd:#7d0f18;--red2:#b3141f;--gold:#f2c14e;--mute:#a9c2b4;--card:#ecefe9}
+/* 季節テーマ：data-season で切り替え */
+html.photo body{background:linear-gradient(color-mix(in srgb,var(--deep) 55%,transparent),color-mix(in srgb,var(--deep) 75%,transparent)),var(--bgimg) center/cover fixed,var(--bg)}
+html.photo nav{background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.photo .snow{display:none}
+html.photo header h1,html.photo .msg,html.photo .coin,html.photo .demo{text-shadow:0 2px 8px #000c}
+[data-season=spring]{--bg:#3a2232;--deep:#25131f;--red:#e5487a;--redd:#8a1f45;--red2:#c93565;--gold:#ffd3e0;--mute:#d6b3c4}
+[data-season=summer]{--bg:#073a40;--deep:#03262a;--red:#ff6b4a;--redd:#9c3018;--red2:#e5502f;--gold:#ffe066;--mute:#9fd1cf}
+[data-season=autumn]{--bg:#3b2210;--deep:#241408;--red:#e8590c;--redd:#8a3205;--red2:#c94b08;--gold:#f6c453;--mute:#d4b896}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-text-size-adjust:100%}
+h1,h2,.dg{font-family:"Dela Gothic One",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;border:0;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a,select,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tc,.fan,.pv,.stage,.arena{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button:not(:disabled):active{filter:brightness(.92)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.snow{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 30%,#fff8 50%,transparent 51%),radial-gradient(2px 2px at 70% 10%,#fff6 50%,transparent 51%),radial-gradient(3px 3px at 40% 70%,#fff5 50%,transparent 51%),radial-gradient(2px 2px at 85% 60%,#fff7 50%,transparent 51%);background-size:280px 280px;animation:fall 14s linear infinite}
+@keyframes fall{to{background-position:0 280px}}
+[data-season=spring] .snow{background-image:radial-gradient(5px 3px at 20% 30%,#ffb7cc 50%,transparent 52%),radial-gradient(4px 3px at 70% 10%,#ffd0dd 50%,transparent 52%),radial-gradient(6px 4px at 40% 70%,#ff9ab8cc 50%,transparent 52%),radial-gradient(4px 3px at 85% 60%,#ffe0ea 50%,transparent 52%);animation-duration:18s}
+[data-season=summer] .snow{background-image:radial-gradient(2px 2px at 20% 30%,#ffe066 50%,transparent 51%),radial-gradient(3px 3px at 70% 10%,#fff4b0aa 50%,transparent 51%),radial-gradient(2px 2px at 40% 70%,#9ff 50%,transparent 51%),radial-gradient(2px 2px at 85% 60%,#ffe066cc 50%,transparent 51%);animation:twinkle 3s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.3}}
+[data-season=autumn] .snow{background-image:radial-gradient(5px 5px at 20% 30%,#e8590ccc 50%,transparent 52%),radial-gradient(4px 4px at 70% 10%,#f6c453bb 50%,transparent 52%),radial-gradient(6px 5px at 40% 70%,#b5481099 50%,transparent 52%),radial-gradient(4px 4px at 85% 60%,#f08c3acc 50%,transparent 52%);animation-duration:20s}
+header{position:relative;text-align:center;padding:12px 16px 2px}
+header h1{font-size:clamp(26px,7vw,40px)}
+header h1 b{color:var(--red);font-weight:400}
+nav{position:sticky;top:0;z-index:3;display:flex;justify-content:center;gap:6px;padding:10px 12px;background:var(--bg)}
+nav a{flex:1;max-width:140px;text-align:center;padding:12px 6px;border-radius:99px;color:var(--mute);text-decoration:none;font-weight:800;background:var(--deep);min-height:48px;display:grid;place-items:center}
+nav a[aria-current]{background:var(--red);color:#fff}
+main{position:relative;max-width:620px;margin:0 auto;padding:8px 16px 40px}
+.view{display:none}.view.on{display:block}
+.demo{font-size:13px;color:var(--mute);line-height:1.6;text-align:center;margin:8px 0}
+/* トレカ */
+.tc{--rim:#8a958f;width:100%;aspect-ratio:63/88;border-radius:14px;border:5px solid var(--rim);background:var(--card);color:#1b1b1b;display:flex;flex-direction:column;padding:7px;position:relative;overflow:hidden;container-type:inline-size}
+.tc.R{--rim:#4a8fd8;background:#e7f0fb}
+.tc.SSR{--rim:var(--gold);background:linear-gradient(135deg,#fff6d6,#ffe9f0,#e4f6ff,#fff6d6);background-size:300% 300%;animation:holo 4s ease infinite}
+.tc.UR{--rim:var(--red);background:linear-gradient(135deg,#ffe0e0,#fff3c4,#d9ffe8,#e0e8ff,#ffe0e0);background-size:400% 400%;animation:holo 3s ease infinite}
+@keyframes holo{50%{background-position:100% 100%}}
+.tc .hd{display:flex;align-items:center;gap:4px}
+.tc .nm{font-family:"Dela Gothic One";font-size:clamp(10px,8cqi,18px);line-height:1.15;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cst{flex:none;width:clamp(18px,15cqi,32px);aspect-ratio:1;border-radius:50%;background:#2e6f8e;color:#fff;display:grid;place-items:center;font-family:'Dela Gothic One';font-size:clamp(10px,9cqi,18px);border:2px solid #fff;box-shadow:0 1px 3px #0005}
+.tc .art{flex:1;margin:5px 0;border-radius:7px;overflow:hidden;position:relative;background:#cfd6d0;display:grid;place-items:center;font-family:"Dela Gothic One";font-size:clamp(12px,12cqi,28px);color:#fffc;text-shadow:0 2px 6px #0005}
+.tc .art svg{position:absolute;inset:0;width:100%;height:100%}
+.tc .art span{position:relative;padding:4px}
+.tc .rar{position:absolute;left:5px;bottom:4px;font-family:"Dela Gothic One";font-size:clamp(9px,7cqi,15px);color:#fff;background:#0007;padding:1px 6px;border-radius:6px}
+.tc .pw{position:absolute;right:4px;bottom:2px;width:clamp(26px,24cqi,52px);aspect-ratio:24/22;display:grid;place-items:center;color:#fff;font-family:"Dela Gothic One";font-size:clamp(11px,10cqi,20px)}
+.tc .pw svg,.hp svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--red);stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 1px 2px #0005)}
+.tc .pw b,.hp b{position:relative;font-weight:400;padding-top:8%}
+.hearts{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}
+.hearts svg{width:13px;height:12px;fill:#0002}
+.hearts svg.on{fill:var(--red)}
+.hearts svg.bon{fill:var(--gold)}
+.tc .hg{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.tc .hg .hearts{flex-wrap:nowrap;gap:1px;margin:0}
+.tc .hg .hearts svg{width:clamp(5px,7cqi,14px);height:auto}
+.tc .hg b{font-family:"Dela Gothic One";font-weight:400;color:var(--red);font-size:clamp(9px,8cqi,17px);line-height:1}
+.tc .mm{display:flex;gap:4px;align-items:baseline}
+.tc .mm span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.tc .rr{flex:none;font-family:"Dela Gothic One";font-weight:400;font-size:clamp(7px,6cqi,12px);color:#777}
+.tc.SSR .rr,.tc.UR .rr{color:var(--red)}
+.tc .fx{font-size:clamp(8px,6.6cqi,13px);line-height:1.35;background:#fffa;border-radius:6px;padding:3px 5px;min-height:2.8em}
+.tc .fx b{color:var(--red)}
+.tc .mm{font-size:clamp(7px,5.6cqi,11px);color:#555;margin-top:2px;white-space:nowrap}
+.tc .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage{display:grid;place-items:center;perspective:1200px;margin:8px 0}
+.flip{width:clamp(160px,calc((100dvh - 360px)*.716),min(72vw,290px));position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.flip.open{transform:rotateY(180deg)}
+.flip>.bk,.flip>.tc{backface-visibility:hidden}
+.flip>.tc{transform:rotateY(180deg);position:absolute;inset:0}
+.bk{aspect-ratio:63/88;border-radius:14px;background:repeating-linear-gradient(45deg,var(--red2) 0 14px,var(--red) 14px 28px);border:6px solid var(--gold);display:grid;place-items:center}
+.bk span{font-family:"Dela Gothic One";font-size:26px;color:var(--gold);background:var(--deep);padding:8px 14px;border-radius:12px}
+.flip.glow::after,.mini.glow::after{content:"";position:absolute;inset:-22px;border-radius:30px;background:conic-gradient(#ff4d6d,#ffd166,#06d6a0,#4cc9f0,#c77dff,#ff4d6d);filter:blur(26px);z-index:-1;animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flip.shake{animation:shake .5s 2}
+@keyframes shake{25%{rotate:-4deg}75%{rotate:4deg}}
+.ten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(100%,calc((100dvh - 360px)*1.6));margin:8px 0}
+.mini{position:relative;animation:pop .35s both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.msg{text-align:center;min-height:3em;font-weight:800;color:var(--gold);margin:6px 0}
+.rate{text-align:center;font-size:13px;color:var(--mute)}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{background:var(--red);color:#fff;font-family:"Dela Gothic One";font-size:19px;padding:12px 24px;border-radius:99px;box-shadow:0 5px 0 var(--redd);min-height:52px}
+.btn:active{translate:0 3px;box-shadow:0 2px 0 var(--redd)}
+.btn.gold{background:var(--gold);color:#3b2600;box-shadow:0 5px 0 #9c7419}
+.btn:disabled{opacity:.45;cursor:default}
+.ghost{background:transparent;border:2px solid var(--mute);padding:10px 18px;border-radius:99px;min-height:48px;font-weight:800}
+.coin{width:100%;text-align:center;font-weight:800;color:var(--gold)}
+.meter{height:10px;background:var(--deep);border-radius:99px;overflow:hidden;margin:4px auto 0;max-width:320px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .4s}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:6px 0 12px}
+.bar p{margin:0;color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.cell{position:relative}
+.cell .ct{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#3b2600;font-weight:800;font-size:13px;border-radius:99px;padding:0 7px;z-index:1}
+.cell.no .tc{filter:grayscale(1) brightness(.35)}
+.cell.no .tc *{visibility:hidden}
+.note{margin-top:14px;font-size:14px;color:var(--gold);min-height:1.4em}
+.guide{background:var(--deep);border-radius:14px;padding:4px 16px;margin-top:12px}
+.guide summary{cursor:pointer;font-weight:800;padding:12px 0;min-height:48px;color:var(--gold)}
+.guide[open]{padding-bottom:16px}
+.gw{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:22px;padding-inline-start:10px;align-items:center}
+.gcard{position:relative}
+.gcard .tc{animation:none}
+.mk{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#3b2600;font-weight:800;font-size:13px;display:grid;place-items:center;border:2px solid var(--deep);translate:-50% -50%;z-index:2}
+.gl{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px;line-height:1.4}
+.gl li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
+.gl b{width:22px;height:22px;border-radius:50%;background:var(--gold);color:#3b2600;display:grid;place-items:center;font-size:13px}
+.gl em{font-style:normal;font-weight:800;color:var(--ink)}
+.gl span{color:var(--mute)}
+.rules{background:var(--deep);border-radius:14px;padding:14px 16px;font-size:15px}
+.rules h2{font-size:22px;margin-bottom:6px}
+.rules ol{margin:6px 0 0;padding-inline-start:1.3em}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;margin:8px 0}
+.score .pl{background:var(--deep);border-radius:12px;padding:8px}
+.score .pl.me{outline:2px solid var(--gold)}
+.score b{display:block;font-family:"Dela Gothic One";font-size:28px;color:var(--gold)}
+.score small{color:var(--mute);font-size:13px}
+.hand{display:grid;gap:8px;margin-top:10px}
+.hand button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;text-align:start;background:var(--card);color:#1b1b1b;border-radius:14px;padding:10px 12px;border:3px solid transparent;min-height:64px}
+.hand button.R{background:#e7f0fb}.hand button.SSR,.hand button.UR{background:linear-gradient(135deg,#fff6d6,#ffe9f0,#e4f6ff)}
+.hand button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px #f2c14e55}
+.hand button:disabled{opacity:.45}
+.hand button{grid-template-columns:84px 1fr auto;padding:8px 10px 8px 8px}
+.th{position:relative;width:84px;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#cfd6d0;display:grid;place-items:center;font-family:"Dela Gothic One";font-size:14px;color:#fffc}
+.th svg{position:absolute;inset:0;width:100%;height:100%}
+.th>span:not(.c){position:relative}
+.hand .c{position:absolute;left:3px;top:3px;width:30px;aspect-ratio:1;border-radius:50%;background:#2e6f8e;color:#fff;display:grid;place-items:center;font-family:"Dela Gothic One";font-size:16px;line-height:1;border:2px solid #fff;box-shadow:0 1px 3px #0006}
+.hand .c small{font:800 9px/1 "M PLUS Rounded 1c";margin-top:-6px}
+.hand .t b{display:block;font-family:"Dela Gothic One";font-weight:400;font-size:16px}
+.hand .t span{font-size:13px;color:#444}
+.hand .t span b{display:inline;font:inherit;color:var(--red);font-weight:800}
+.hand .t em{font-style:normal;font-size:12px;font-weight:800;color:var(--red)}
+.hp{position:relative;width:46px;aspect-ratio:24/22;display:grid;place-items:center;color:#fff;font-family:"Dela Gothic One";font-size:20px}
+.pv{width:clamp(150px,calc((100dvh - 470px)*.716),230px);margin:10px auto 0;aspect-ratio:63/88;border-radius:14px;border:2px dashed #ffffff33;display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center}
+.pv .tc{animation:pop .3s both, holo 4s ease infinite}
+.pv:has(.tc){border:0}
+.fan{--w:clamp(76px,24vw,118px);position:relative;height:calc(var(--w)*1.4 + 40px);margin-top:14px;margin-bottom:6px}
+.fan button{position:absolute;left:50%;bottom:0;width:var(--w);padding:0;background:none;border-radius:14px;transform-origin:50% 120%;transition:transform .2s;--x:0;--r:0deg;--y:0px;transform:translateX(calc(-50% + var(--x))) translateY(var(--y)) rotate(var(--r))}
+.fan button[aria-pressed=true]{--y:-26px !important}
+.fan button[aria-pressed=true] .tc{box-shadow:0 0 0 3px var(--gold),0 8px 18px #0008}
+.fan button .tc{box-shadow:0 4px 10px #0007}
+.fan button:disabled .tc{filter:grayscale(.85) brightness(.5)}
+.fan button:disabled::after{content:"コスト不足";position:absolute;left:0;right:0;top:42%;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
+.legend2{text-align:center;font-size:13px;color:var(--mute);margin-top:4px}
+#pick .ctrl{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2}
+.legend{display:flex;justify-content:center;gap:16px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-inline-end:4px}
+.cbar{display:flex;gap:3px;justify-content:center;margin-top:4px}
+.cbar i{width:12px;height:12px;border-radius:50%;background:#2e6f8e}
+.cbar i.used{background:#ffffff22}
+.cbar i.will{background:var(--gold)}
+.turn{text-align:center;font-weight:800;margin:10px 0 0}
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:min(360px,calc((100dvh - 300px)*1.3));margin:12px auto 0;text-align:center}
+.arena .who{font-weight:800;color:var(--mute);margin-bottom:4px}
+.arena .val{font-family:"Dela Gothic One";font-size:30px;color:#ff6b7a;margin-top:6px}
+.hbox{background:var(--card);border-radius:10px;padding:5px 6px;margin-top:4px}
+.hbox .hearts{justify-content:center;margin:0}
+.res{text-align:center;margin:10px 0;font-weight:800;color:var(--gold)}
+.log{font-size:14px;color:var(--mute);text-align:center;margin:0 0 8px}
+.slot{position:relative;transition:transform .35s cubic-bezier(.2,1.6,.4,1),filter .35s}
+.slot .fl{position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1);perspective:800px}
+.slot .fl .bk{backface-visibility:hidden;font-size:0}
+.slot .fl .bk span{font-size:20px}
+.slot .fl>.tc{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden}
+.slot .fl.open{transform:rotateY(180deg)}
+.slot.win{transform:scale(1.08) translateY(-6px);z-index:2}
+.slot.win .fl::after{content:"";position:absolute;inset:-18px;border-radius:26px;background:conic-gradient(#ff4d6d,#ffd166,#06d6a0,#4cc9f0,#c77dff,#ff4d6d);filter:blur(22px);z-index:-1;animation:spin 3s linear infinite}
+.slot.lose{transform:rotate(-5deg) translateY(10px) scale(.94);filter:grayscale(.8) brightness(.55)}
+.slot.lose .fl{animation:hit .4s}
+@keyframes hit{20%{translate:-8px 0}40%{translate:8px 0}60%{translate:-5px 0}80%{translate:4px 0}}
+.stamp{position:absolute;left:50%;top:-14px;translate:-50% 0;z-index:3;font-family:"Dela Gothic One";font-size:clamp(24px,8vw,34px);line-height:1;color:#fff;background:var(--red);padding:8px 18px 9px;border-radius:12px;border:3px solid var(--gold);box-shadow:0 6px 0 var(--redd),0 0 24px #0008;animation:slam .45s cubic-bezier(.2,1.8,.4,1) both;white-space:nowrap;pointer-events:none}
+.slot .who{min-height:24px}
+@keyframes slam{from{scale:3.2;opacity:0}to{scale:1;opacity:1}}
+.arena.draw .slot{animation:hit .4s}
+.res.big{font-family:"Dela Gothic One";font-weight:400;font-size:26px;animation:slam .4s both;rotate:0deg}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5}
+.conf i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:drop var(--d) var(--dl) ease-in both}
+@keyframes drop{from{transform:translate(0,-20px) rotate(0)}to{transform:translate(var(--x),var(--fall,360px)) rotate(var(--rr));opacity:0}}
+.pl.bump b{animation:slam .5s both}
+.vict{position:fixed;inset:0;z-index:7;display:none;place-items:center;text-align:center;background:radial-gradient(circle at 50% 40%,#2a5a3f,var(--deep));overflow:hidden;padding:24px}
+.vict.on{display:grid}
+.vict .rays{position:absolute;left:50%;top:40%;width:220vmax;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(#f2c14e22 0 8deg,transparent 8deg 20deg);animation:spin 18s linear infinite}
+.vin{position:relative;z-index:6}
+.vict .conf i{--fall:105vh}
+.vict h2{font-size:clamp(40px,13vw,64px);color:var(--gold);-webkit-text-stroke:2px var(--redd);text-shadow:0 5px 0 var(--redd);animation:slam .6s cubic-bezier(.2,1.8,.4,1) both;margin:6px 0 10px}
+.vsub{color:var(--mute);margin:0;font-weight:800}
+.vsc{font-family:"Dela Gothic One";font-size:36px;margin:0 0 6px}
+.cover{position:fixed;inset:0;z-index:6;background:var(--deep);display:none;place-items:center;text-align:center;padding:24px}
+.cover.on{display:grid}
+.cover h2{font-size:28px;margin-bottom:10px}
+.cover p{color:var(--mute)}
+/* 本番で追加 */
+.lobby{display:grid;gap:12px;margin-top:12px}
+.lobby .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.code{font-family:"Dela Gothic One";font-size:48px;letter-spacing:.15em;color:var(--gold);text-align:center;margin:4px 0}
+.inp{font:inherit;font-size:22px;letter-spacing:.2em;text-align:center;width:9em;padding:10px 12px;border-radius:14px;border:2px solid var(--mute);background:var(--ink);color:#1b1b1b;min-height:52px}
+.st{text-align:center;color:var(--gold);font-weight:800;min-height:1.5em;margin:6px 0}
+.wait{text-align:center;color:var(--mute);font-weight:800;margin:10px 0 0}
+.peek{background:var(--deep);border-radius:12px;padding:8px 12px;font-size:14px;margin-top:8px;text-align:center}
+.peek b{color:var(--gold)}
+.opst{font-size:12px;color:var(--mute);margin-top:2px}
+.opst.ok{color:var(--gold)}
+.adm{display:grid;gap:4px}
+.adm label{font-size:14px;color:var(--mute);margin-top:10px}
+.adm input,.adm select,.adm textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:0;background:var(--ink);color:#1b1b1b;min-height:48px;width:100%}
+.adm .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.adm .hint{font-size:13px;color:var(--mute)}
+.admgrid{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:520px){.admgrid{grid-template-columns:1fr}.admgrid .pre{max-width:200px;margin:0 auto}}
+.admgrid .pre{width:100%;max-width:200px}
+.ten .tc .fx,.ten .tc .mm{display:none}
+.ten .tc .art{margin-bottom:3px}
+.panel{background:var(--deep);border-radius:14px;padding:14px 16px;margin-top:14px}
+.panel h2{font-size:22px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="snow"></div>
+<header><h1>思い出<b>ガチャ</b></h1></header>
+<nav><a href="#gacha" data-v="gacha">ガチャ</a><a href="#box" data-v="box">コレクション</a><a href="#duel" data-v="duel">対戦</a></nav>
+<main>
+
+<section class="view" id="v-gacha">
+  <p class="rate" id="rate"></p>
+  <div class="stage" id="stage">
+    <div class="flip" id="flip"><div class="bk"><span>？</span></div><div class="tc" id="big"></div></div>
+  </div>
+  <p class="msg" id="msg" aria-live="polite">1回引いてみてね。</p>
+  <div class="ctrl">
+    <div class="coin" id="coin"></div>
+    <button class="btn" id="one">1回引く</button>
+    <button class="btn gold" id="ten">10連</button>
+  </div>
+  <div class="meter" title="確定演出までのゲージ"><i id="gauge"></i></div>
+  <p class="rate" id="gtxt"></p>
+</section>
+
+<section class="view" id="v-box">
+  <div class="bar">
+    <h2 style="font-size:24px">コレクション</h2>
+    <button class="ghost" id="upd">更新（新しいカードを取り込む）</button>
+  </div>
+  <div class="bar"><p id="boxinfo"></p></div>
+  <p class="note" id="updmsg" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="view" id="v-duel">
+  <div id="duelStart">
+    <div class="rules">
+      <h2>思い出バトル</h2>
+      <ol>
+        <li>それぞれのスマホで、集めたカードから5枚が手札になる</li>
+        <li>1枚ずつ伏せて出して、同時にめくる</li>
+        <li>♥思い出度の多い方が勝ち。効果で逆転もある</li>
+        <li>1試合で使えるコストは<b>6</b>まで。強い効果ほど重い</li>
+        <li>先に3勝した方の勝ち</li>
+      </ol>
+    </div>
+    <div class="panel lobby" id="lobby">
+      <h2>部屋をつくる・入る</h2>
+      <p class="hint" style="margin:0;color:var(--mute);font-size:14px">片方が部屋をつくって、出てきた4けたの番号をもう片方が入れるとつながります。対戦中は二人ともネットが必要です。</p>
+      <div class="row"><button class="btn" id="mkRoom">部屋をつくる</button></div>
+      <div id="roomBox" hidden><p class="code" id="roomCode"></p><p class="wait">この番号を対戦相手に伝えてね</p></div>
+      <div class="row"><input class="inp" id="joinCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="部屋番号"><button class="btn gold" id="joinBtn">部屋に入る</button></div>
+      <p class="st" id="netst" aria-live="polite"></p>
+    </div>
+  </div>
+  <details class="guide" id="guide">
+    <summary>カードの見方</summary>
+    <div class="gw">
+      <div class="gcard" id="gcard"></div>
+      <ol class="gl">
+        <li><b>1</b><div><em>コスト</em><br><span>出すと減る。1試合で合計6まで</span></div></li>
+        <li><b>2</b><div><em>カードの名前</em></div></li>
+        <li><b>3</b><div><em>写真</em></div></li>
+        <li><b>4</b><div><em>思い出度（ハートのゲージ）</em><br><span>勝負する数字。多い方が勝ち</span></div></li>
+        <li><b>5</b><div><em>効果</em><br><span>出したときに起きること</span></div></li>
+        <li><b>6</b><div><em>一言メモ</em><br><span>思い出のひとこと</span></div></li>
+        <li><b>7</b><div><em>レア度</em><br><span>N・R・SSR・UR</span></div></li>
+      </ol>
+    </div>
+  </details>
+  <div id="duelBoard" hidden>
+    <div class="score">
+      <div class="pl" id="p0"></div><span class="dg">VS</span><div class="pl" id="p1"></div>
+    </div>
+    <div id="pick">
+      <p class="turn" id="turn"></p>
+      <div id="peek"></div>
+      <div class="pv" id="pv"></div><div class="legend2" id="lg2">下の手札をタップして選んでね。強さは♥の数。</div><div class="fan" id="hand"></div>
+      <div class="ctrl" style="margin-top:14px"><button class="btn" id="play" disabled>このカードで勝負</button></div>
+    </div>
+    <div id="waitBox" hidden><p class="wait" id="waitTxt">対戦相手が選ぶのを待っています…</p></div>
+    <div id="show" hidden>
+      <div class="arena" id="arena"></div>
+      <p class="res" id="res" aria-live="assertive"></p>
+      <div class="ctrl"><button class="btn" id="next">次へ</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-admin">
+  <h2 style="font-size:26px;margin:8px 0">カードを追加（管理用）</h2>
+  <p class="adm hint" style="margin:0">ここはアドレスの最後に #admin を付けたときだけ出る画面です。追加したカードは、アプリの「更新」ボタンで取り込まれます。消すときはCloudinaryの管理画面から。</p>
+  <div class="admgrid panel">
+    <div class="pre" id="admPre"></div>
+    <div class="adm">
+      <label for="aFile">写真</label><input id="aFile" type="file" accept="image/*">
+      <label for="aName">カードの名前</label><input id="aName" maxlength="16" placeholder="例：はじめての思い出">
+      <label for="aMemo">一言メモ</label><input id="aMemo" maxlength="30" placeholder="例：緊張してたね">
+      <label for="aFx">効果</label><select id="aFx"></select>
+      <p class="hint" id="aFxT"></p>
+      <div class="two">
+        <div><label for="aR">レア度</label><select id="aR"><option>N</option><option>R</option><option selected>SSR</option><option>UR</option></select></div>
+        <div><label for="aP">思い出度</label><input id="aP" type="number" inputmode="numeric"></div>
+      </div>
+      <p class="hint" id="aPT"></p>
+      <div class="ctrl" style="justify-content:flex-start;margin-top:12px"><button class="btn" id="aAdd">カードを追加</button></div>
+      <p class="st" id="aSt" aria-live="polite" style="text-align:start"></p>
+    </div>
+  </div>
+  <div class="panel adm">
+    <h2>背景の写真</h2>
+    <p class="hint" style="margin:0">写真モードのときに背景になる写真です。いちばん新しい1枚が使われます。</p>
+    <label for="bFile">写真</label><input id="bFile" type="file" accept="image/*">
+    <div class="ctrl" style="justify-content:flex-start;margin-top:12px"><button class="ghost" id="bAdd">背景の写真を上げる</button></div>
+    <p class="st" id="bSt" aria-live="polite" style="text-align:start"></p>
+  </div>
+</section>
+
+<div class="vict" id="vict"></div>
+<div class="cover" id="cover"><div><h2 id="coverT"></h2><p></p><div id="coverBtns"></div></div></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+// ================= 設定（チャットで頼まれたらここを書き換える） =================
+const CLOUD_NAME='t9i34jqp';        // Cloudinary の Cloud name
+const UPLOAD_PRESET='omoide_8636';  // 署名なしアップロードプリセット
+const CARD_TAG='gacha';             // カードの写真につく目印
+const SEASON='winter';              // winter（クリスマス）/ spring（桜）/ summer（夏の夜）/ autumn（紅葉）
+const BG_MODE='season';             // 'season'＝季節の背景 / 'photo'＝Cloudinaryの写真を背景にする
+const BG_TAG='haikei';              // 背景の写真につく目印（いちばん新しい1枚が使われる）
+const PITY=100;                     // 何回目でSSRが確定するか
+const COST=6;                       // 1試合で使えるコスト
+// 効果の一覧（新しい効果はここに足す）。c=コスト、range=思い出度のめやす
+const FX={
+ none:   {n:'なし',        c:0,range:[5,8],t:'効果なし'},
+ plus2:  {n:'ふんばり',    c:1,range:[4,6],t:'自分の思い出度+2'},
+ tie:    {n:'ゆずらない',  c:1,range:[4,6],t:'引き分けなら自分の勝ち'},
+ next:   {n:'余韻',        c:1,range:[4,6],t:'次の勝負で自分の思い出度+3'},
+ peek:   {n:'のぞき見',    c:1,range:[4,6],t:'次の勝負の前に、相手の手札を1枚見られる'},
+ half:   {n:'半分こ',      c:2,range:[3,5],t:'相手の思い出度を半分にする'},
+ cancel: {n:'既読スルー',  c:2,range:[3,5],t:'相手の効果を消す'},
+ revenge:{n:'リベンジ',    c:2,range:[3,5],t:'負けたら、次の勝負で思い出度が2倍'},
+ drain:  {n:'道連れ',      c:2,range:[3,5],t:'勝っても負けても、相手のコストを2減らす'},
+ rev:    {n:'あまのじゃく',c:3,range:[1,4],t:'この勝負は数字が小さい方が勝ち'},
+ dbl:    {n:'本命',        c:3,range:[1,4],t:'勝てば2勝分'},
+ swap:   {n:'いれかえ',    c:3,range:[1,4],t:'おたがいの思い出度を入れ替える'},
+};
+// はじめから入っているカード（写真なし）。id, レア度, 名前, 思い出度, 効果, 一言メモ, 色
+const BASE=[
+ ['b1','N','彼氏の寝ぐせ',6,'none','朝しか見られない',30],
+ ['b2','N','土ブロック',2,'rev','家は建たない',28],
+ ['b3','N','ただの空気',4,'half','とても新鮮',190],
+ ['b4','N','靴下（片方）',7,'none','もう片方は行方不明',260],
+ ['b5','N','寝坊',5,'next','あと5分……',220],
+ ['b6','R','肩もみ券（3秒）',5,'plus2','延長は応相談',340],
+ ['b7','R','コンビニの肉まん',8,'none','半分こする',35],
+ ['b8','R','既読スルー',4,'cancel','返事は心の中で',200],
+];
+// ==========================================================================
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+document.documentElement.dataset.season=SEASON;
+const KEY='omoide-gacha-v1';
+let S={pulls:0,coins:10,own:{},cloud:[],bg:'',checked:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---- 背景 ---- */
+const setBg=url=>{document.documentElement.classList.toggle('photo',!!url);document.documentElement.style.setProperty('--bgimg',url?`url("${url}")`:'none')};
+setBg(BG_MODE==='photo'?S.bg:'');
+
+/* ---- カード ---- */
+const fxOf=k=>FX[k]||FX.none;
+const RARS=['N','R','SSR','UR'];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const imgUrl=(r,w)=>`https://res.cloudinary.com/${CLOUD_NAME}/image/upload/c_fill,w_${w},h_${Math.round(w*1.1)},g_auto,q_auto,f_auto/v${r.version}/${r.public_id}.${r.format}`;
+const baseCards=BASE.map(a=>({id:a[0],r:a[1],n:a[2],p:a[3],fx:a[4],m:a[5],h:a[6]}));
+function pool(){return [...baseCards,...S.cloud].map(c=>({...c,c:fxOf(c.fx).c}))}
+const byId=id=>pool().find(c=>c.id===id);
+const HEART='<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg>';
+const hearts=(n,max=10,base=n)=>{let o='';for(let k=0;k<Math.max(max,n);k++)o+=HEART.replace('<svg','<svg class="'+(k<Math.min(base,n)?'on':k<n?'bon':'')+'"');return `<div class="hearts">${o}</div>`};
+function art(c){
+  if(c.img)return `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async">`;
+  const h=+c.h||0;
+  return `<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><rect width="100" height="80" fill="hsl(${h} 25% 78%)"/><circle cx="50" cy="40" r="22" fill="hsl(${h} 30% 66%)"/></svg><span style="color:#333;text-shadow:none">${esc(String(c.n).slice(0,4))}</span>`;
+}
+const fxText=k=>{const f=fxOf(k);return k==='none'?'効果なし':`<b>${esc(f.n)}</b>：${esc(f.t)}`};
+const inner=c=>`<div class="hd"><span class="cst" title="コスト">${c.c}</span><span class="nm">${esc(c.n)}</span></div><div class="art">${art(c)}</div><div class="hg" title="思い出度">${hearts(c.p)}<b>${c.p}</b></div><div class="fx">${fxText(c.fx)}</div><div class="mm"><span>${esc(c.m)}</span><b class="rr">${esc(c.r)}</b></div>`;
+const card=c=>`<div class="tc ${esc(c.r)}">${inner(c)}</div>`;
+
+/* ---- 共通のお知らせ画面 ---- */
+function modal(t,body,btns){
+  $('coverT').textContent=t;$('cover').querySelector('p').innerHTML=body;
+  $('coverBtns').innerHTML='';
+  btns.forEach(b=>{const el=document.createElement('button');el.className=(b.g?'btn gold':'btn');el.style.margin='6px';el.textContent=b.l;el.onclick=()=>{$('cover').classList.remove('on');b.f&&b.f()};$('coverBtns').appendChild(el)});
+  $('cover').classList.add('on');
+}
+
+/* ---- ガチャ ---- */
+function roll(){
+  S.pulls++;
+  const P=pool();
+  const pick=r=>{let a=P.filter(c=>c.r===r);if(!a.length)a=P.filter(c=>RARS.indexOf(c.r)<RARS.indexOf(r));if(!a.length)a=P;return a[Math.floor(Math.random()*a.length)]};
+  if(S.pulls===PITY)return pick('SSR');
+  if(S.pulls<PITY)return pick(Math.random()<.3?'R':'N');
+  const x=Math.random();
+  return pick(x<.03?'UR':x<.15?'SSR':x<.45?'R':'N');
+}
+const lines=['うーん、ハズレ。','またハズレ……','排出率おかしくない？','渋い。とても渋い。','あきらめない心がだいじ。','これ本当にSSR入ってる？'];
+function ui(){
+  $('coin').textContent=`思い出コイン：${S.coins}枚`;
+  $('gauge').style.width=Math.min(S.pulls/PITY,1)*100+'%';
+  $('gtxt').textContent=S.pulls<PITY?`ガチャ回数 ${S.pulls}回`:`ガチャ回数 ${S.pulls}回・SSR解禁中`;
+  $('rate').textContent=S.pulls<PITY?'SSR排出率 0.0001％':'SSR排出率 12％（がんばった補正）';
+}
+function charge(){
+  modal('コインが足りません','課金しますか？<br>お支払い方法：<b>ハグ1回</b>',[
+   {l:'ハグで課金',f:()=>{S.coins+=50;save();ui();$('msg').textContent='ハグ課金ありがとうございます！コイン50枚GET'}},
+   {l:'やめておく',g:1,f:()=>modal('ほんとに？','今なら<b>ハグ1回</b>で50枚だよ。',[{l:'……課金する',f:()=>{S.coins+=50;save();ui();$('msg').textContent='ご利用ありがとうございます'}}])}
+  ]);
+}
+let busy=false;
+const got=c=>{S.own[c.id]=(S.own[c.id]||0)+1};
+function one(){
+  if(busy)return;if(S.coins<1){charge();return}
+  busy=true;S.coins--;const c=roll();got(c);save();ui();
+  const f=$('flip');f.classList.remove('open','glow');$('stage').querySelector('.ten')?.remove();f.hidden=false;
+  const rare=c.r==='SSR'||c.r==='UR';
+  const show=()=>{const b=$('big');b.className='tc '+c.r;b.innerHTML=inner(c);f.classList.toggle('glow',rare);f.classList.add('open');
+    $('msg').textContent=c.r==='UR'?'UR！！ おめでとう！！':rare?(S.pulls===PITY?'確定演出！ やっと出た！ SSR！':'SSR！！ おめでとう！'):lines[Math.floor(Math.random()*lines.length)];busy=false};
+  if(S.pulls===PITY){f.classList.add('shake','glow');$('msg').textContent='……ん？ カードの様子が……！';buzz([30,60,30]);setTimeout(()=>{f.classList.remove('shake');show()},1100)}
+  else setTimeout(show,350);
+}
+function ten(){
+  if(busy)return;if(S.coins<10){charge();return}
+  busy=true;S.coins-=10;const cs=[];for(let i=0;i<10;i++){const c=roll();got(c);cs.push(c)}save();ui();
+  $('flip').hidden=true;$('stage').querySelector('.ten')?.remove();
+  const d=document.createElement('div');d.className='ten';$('stage').appendChild(d);
+  cs.forEach((c,i)=>setTimeout(()=>{d.insertAdjacentHTML('beforeend',`<div class="mini ${c.r==='SSR'||c.r==='UR'?'glow':''}">${card(c)}</div>`);if(i===9)busy=false},i*140));
+  const best=cs.some(c=>c.r==='UR')?'UR':cs.some(c=>c.r==='SSR')?'SSR':'';
+  $('msg').textContent=best?`${best}が出た！！`:'10連でもハズレ……。';
+}
+$('one').onclick=one;$('ten').onclick=ten;
+
+/* ---- コレクションと更新 ---- */
+function box(){
+  const P=pool(),have=P.filter(c=>S.own[c.id]).length;
+  $('boxinfo').textContent=`集めたカード ${have} / ${P.length}種類`+(S.checked?`（最終更新 ${new Date(S.checked).toLocaleDateString('ja-JP')}）`:'');
+  $('grid').innerHTML=P.map(c=>`<div class="cell ${S.own[c.id]?'':'no'}">${S.own[c.id]>1?`<span class="ct">×${S.own[c.id]}</span>`:''}${card(c)}</div>`).join('');
+}
+async function listTag(tag){
+  const r=await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/image/list/${tag}.json?t=${Date.now()}`,{cache:'no-store'});
+  if(r.status===404)return [];
+  if(!r.ok)throw new Error('status '+r.status);
+  return (await r.json()).resources||[];
+}
+function toCard(r){
+  const x=(r.context&&r.context.custom)||{};
+  const fx=FX[x.fx]?x.fx:'none',rg=fxOf(fx).range;
+  return {id:r.public_id,r:RARS.includes(x.r)?x.r:'SSR',n:x.title||'思い出',m:x.memo||'',fx,p:clamp(parseInt(x.p)||Math.round((rg[0]+rg[1])/2),0,10),img:imgUrl(r,600),t:r.created_at};
+}
+async function update(){
+  $('upd').disabled=true;$('updmsg').textContent='新しいカードを確認中…';
+  try{
+    const res=await listTag(CARD_TAG);
+    const cards=res.map(toCard).sort((a,b)=>a.t<b.t?-1:1);
+    const before=new Set(S.cloud.map(c=>c.id));const added=cards.filter(c=>!before.has(c.id)).length;
+    S.cloud=cards;S.checked=Date.now();
+    if(BG_MODE==='photo'){const b=(await listTag(BG_TAG)).sort((a,b)=>a.created_at<b.created_at?1:-1)[0];S.bg=b?`https://res.cloudinary.com/${CLOUD_NAME}/image/upload/c_limit,w_1600,q_auto,f_auto/v${b.version}/${b.public_id}.${b.format}`:'';setBg(S.bg)}
+    save();box();
+    // 写真を先に読み込んで、オフラインでも見られるようにする
+    cards.forEach(c=>{const i=new Image();i.src=c.img});if(S.bg){const i=new Image();i.src=S.bg}
+    $('updmsg').textContent=added?`新しいカードが${added}枚追加されました！これからガチャに出てきます。`:'新しいカードはありません。いまのカードが最新です。';
+  }catch(e){$('updmsg').textContent='更新できませんでした。ネットにつながっているか確かめて、もう一度押してね。'}
+  $('upd').disabled=false;
+}
+$('upd').onclick=update;
+
+/* ---- 対戦：通信 ---- */
+const LOCAL=new URLSearchParams(location.search).has('local'); // 動作確認用（同じ端末の2タブ）
+const PREFIX='omoidegacha-yt5-';
+let net=null;
+function mkNet(code,isHost,onOpen,onData,onClose,onErr){
+  if(LOCAL){
+    const me=Math.random().toString(36).slice(2),bc=new BroadcastChannel('og-'+code);let opened=false;
+    bc.onmessage=e=>{const m=e.data;if(m.from===me)return;if(m.hi){if(!opened){opened=true;bc.postMessage({from:me,hi:1});onOpen()}return}onData(m.d)};
+    setTimeout(()=>bc.postMessage({from:me,hi:1}),isHost?0:150);
+    return {send:d=>bc.postMessage({from:me,d}),close:()=>bc.close()};
+  }
+  if(typeof Peer==='undefined'){onErr('通信の部品が読み込めませんでした。ネットにつながっているか確かめてね。');return null}
+  let conn=null;const peer=isHost?new Peer(PREFIX+code):new Peer();
+  const wire=c=>{conn=c;c.on('open',onOpen);c.on('data',onData);c.on('close',onClose);c.on('error',()=>onClose())};
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id')onErr('dup');
+    else if(e.type==='peer-unavailable')onErr('その番号の部屋が見つかりませんでした。番号を確かめてね。');
+    else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error')onErr('ネットにつながりませんでした。');
+    else onErr('つながりませんでした（'+e.type+'）');
+  });
+  if(isHost)peer.on('connection',c=>{if(conn){c.close();return}wire(c)});
+  else peer.on('open',()=>wire(peer.connect(PREFIX+code,{reliable:true})));
+  return {send:d=>{try{conn&&conn.open&&conn.send(d)}catch(e){}},close:()=>{try{peer.destroy()}catch(e){}}};
+}
+const netst=t=>{$('netst').textContent=t};
+function host(){
+  net&&net.close();
+  const code=String(Math.floor(1000+Math.random()*9000));
+  $('roomBox').hidden=false;$('roomCode').textContent=code;netst('対戦相手を待っています…');
+  net=mkNet(code,true,connected,onMsg,lost,e=>{if(e==='dup'){host();return}netst(e)});
+}
+function join(){
+  const code=$('joinCode').value.replace(/\D/g,'');
+  if(code.length!==4){netst('4けたの番号を入れてね');return}
+  net&&net.close();$('roomBox').hidden=true;netst('つないでいます…');
+  net=mkNet(code,false,connected,onMsg,lost,e=>netst(e));
+}
+$('mkRoom').onclick=host;$('joinBtn').onclick=join;
+$('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join()});
+
+/* ---- 対戦：ゲーム ---- */
+let D=null,G=0,opG=-1,myHand=null,opHand=null,sel=null;
+const send=d=>net&&net.send(d);
+function deck(){
+  const mine=pool().filter(c=>S.own[c.id]);
+  let src=[...mine].sort(()=>Math.random()-.5).slice(0,5);
+  if(src.length<5){const fill=baseCards.map(c=>({...c,c:fxOf(c.fx).c})).filter(c=>!src.some(s=>s.id===c.id)).sort(()=>Math.random()-.5);src=src.concat(fill.slice(0,5-src.length))}
+  return src.map(c=>({id:c.id,r:c.r,n:c.n,p:c.p,fx:c.fx,m:c.m,img:c.img||'',h:c.h||0,c:fxOf(c.fx).c}));
+}
+function connected(){netst('つながりました！');G=1;myHand=deck();send({t:'hand',g:G,hand:myHand});maybeStart()}
+function lost(){if(D&&!D.over){modal('接続が切れました','対戦相手との通信が切れました。<br>もう一度部屋をつくってつなぎ直してね。',[{l:'OK',f:quit}])}else netst('接続が切れました')}
+function onMsg(m){
+  if(!m||typeof m!=='object')return;
+  if(m.t==='hand'){opHand=sanitize(m.hand);opG=+m.g;if(D&&D.over&&opG>G&&$('again')&&!$('again').disabled)$('vsNote').textContent='対戦相手は「もう一回」を押したよ';maybeStart()}
+  else if(m.t==='pick'&&D&&!D.over){D.opPicks[m.round]=m.i;markOp();tryReveal()}
+}
+const sanitize=h=>(Array.isArray(h)?h:[]).slice(0,5).map(c=>({id:String(c.id),r:RARS.includes(c.r)?c.r:'N',n:String(c.n||''),p:clamp(+c.p||0,0,10),fx:FX[c.fx]?c.fx:'none',m:String(c.m||''),img:/^https:\/\/res\.cloudinary\.com\//.test(c.img||'')?c.img:'',h:+c.h||0,c:fxOf(c.fx).c}));
+function maybeStart(){
+  if(!myHand||!opHand||opG!==G)return;
+  const pl=(n,h)=>({n,hand:h.map(c=>({...c})),cost:COST,w:0,bonus:0,mult:1,peek:null,pick:null});
+  D={p:[pl('あなた',myHand),pl('対戦相手',opHand)],round:1,myPicks:{},opPicks:{},over:false,phase:'pick'};
+  myHand=null;opHand=null;
+  $('vict').classList.remove('on');$('cover').classList.remove('on');
+  $('duelStart').hidden=true;$('guide').hidden=true;$('duelBoard').hidden=false;
+  pickUI();
+}
+function markOp(){const el=$('opst');if(el){const done=D.opPicks[D.round]!==undefined;el.textContent=done?'選びおわった':'選んでいるところ';el.classList.toggle('ok',done)}}
+function score(){
+  [0,1].forEach(i=>{const p=D.p[i];const will=(i===0&&sel!==null&&D.phase==='pick')?p.hand[sel].c:0;
+   $('p'+i).className='pl'+(i===0&&D.phase==='pick'?' me':'');
+   $('p'+i).innerHTML=`${esc(p.n)}<b>${p.w}勝</b><small>コスト 残り${p.cost}${will?` → ${p.cost-will}`:''} / ${COST}</small><div class="cbar">${Array.from({length:COST},(_,k)=>`<i class="${k>=p.cost?'used':k>=p.cost-will?'will':''}"></i>`).join('')}</div>${i===1&&D.phase!=='show'?'<div class="opst" id="opst"></div>':''}`});
+  markOp();
+}
+function pickUI(){
+  D.phase='pick';const p=D.p[0];sel=null;
+  $('pick').hidden=false;$('show').hidden=true;$('waitBox').hidden=true;score();
+  $('turn').textContent=`第${D.round}戦：1枚選んで伏せて出す`;
+  $('peek').innerHTML=p.peek?`<div class="peek">のぞき見：対戦相手の手札に<b>「${esc(p.peek.n)}」</b>（♥${p.peek.p}・コスト${p.peek.c}）があるよ</div>`:'';
+  const any=p.hand.some(c=>c.c<=p.cost),n=p.hand.length,sp=`min(15vw, 66px)`;
+  $('pv').innerHTML='ここに選んだカードが出るよ';
+  $('hand').innerHTML=p.hand.map((c,i)=>{const k=i-(n-1)/2;return `<button aria-pressed="false" data-i="${i}" ${c.c>p.cost?'disabled':''} style="--x:calc(${k} * ${sp});--r:${k*7}deg;--y:${k*k*4}px;z-index:${i+1}" aria-label="${esc(c.n)}、思い出度${c.p}、コスト${c.c}">${card(c)}</button>`}).join('');
+  $('hand').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('hand').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');sel=+b.dataset.i;$('pv').innerHTML=card(p.hand[sel]);$('play').disabled=false;$('play').textContent='このカードで勝負';score()});
+  $('play').disabled=any;$('play').textContent=any?'このカードで勝負':'出せるカードがないのでパス';
+}
+$('play').onclick=()=>{
+  if(!D||D.phase!=='pick')return;
+  const i=sel===null?-1:sel;
+  D.myPicks[D.round]=i;send({t:'pick',round:D.round,i});
+  D.phase='wait';$('pick').hidden=true;$('waitBox').hidden=false;
+  $('waitTxt').textContent='対戦相手が選ぶのを待っています…';score();
+  tryReveal();
+};
+const PASS={id:'pass',r:'N',n:'パス',p:0,c:0,fx:'none',m:'',h:0};
+function take(p,i){if(i<0||!p.hand[i]){p.pick={...PASS};return}p.pick=p.hand.splice(i,1)[0];p.cost=Math.max(0,p.cost-p.pick.c)}
+function tryReveal(){
+  if(!D||D.phase!=='wait')return;
+  const a=D.myPicks[D.round],b=D.opPicks[D.round];
+  if(a===undefined||b===undefined)return;
+  take(D.p[0],a);take(D.p[1],b);reveal();
+}
+// 勝負の計算（どちらの端末でも同じ結果になるよう左右対称にしてある）
+function resolve(){
+  const [A,B]=D.p,a=A.pick,b=B.pick;let fa=a.fx,fb=b.fx;const notes=[];
+  if(fa==='cancel'&&fb==='cancel'){fa=fb='none';notes.push('既読スルーどうしで打ち消し合った')}
+  else if(fa==='cancel'){if(fb!=='none')notes.push(`${A.n}の既読スルーで${B.n}の効果が消えた`);fb='none'}
+  else if(fb==='cancel'){if(fa!=='none')notes.push(`${B.n}の既読スルーで${A.n}の効果が消えた`);fa='none'}
+  let va=a.p*A.mult+A.bonus,vb=b.p*B.mult+B.bonus;
+  if(A.mult>1||A.bonus)notes.push(`${A.n}は前の勝負の効果で♥${va}`);if(B.mult>1||B.bonus)notes.push(`${B.n}は前の勝負の効果で♥${vb}`);
+  A.mult=B.mult=1;A.bonus=B.bonus=0;
+  if((fa==='swap')!==(fb==='swap')){[va,vb]=[vb,va];notes.push('いれかえ発動：思い出度が入れ替わった')}
+  if(fa==='plus2')va+=2;if(fb==='plus2')vb+=2;
+  if(fa==='half'){vb=Math.floor(vb/2);notes.push(`${B.n}の思い出度が半分に`)}if(fb==='half'){va=Math.floor(va/2);notes.push(`${A.n}の思い出度が半分に`)}
+  const rev=(fa==='rev')!==(fb==='rev');if(rev)notes.push('あまのじゃく発動：小さい方が勝ち');
+  let w=va===vb?-1:((va>vb)!==rev?0:1);
+  if(w===-1){if(fa==='tie'&&fb!=='tie')w=0;else if(fb==='tie'&&fa!=='tie')w=1}
+  let pts=1;if(w===0&&fa==='dbl')pts=2;if(w===1&&fb==='dbl')pts=2;
+  if(w>=0)D.p[w].w+=pts;
+  if(fa==='next')A.bonus=3;if(fb==='next')B.bonus=3;
+  if(fa==='revenge'&&w===1)A.mult=2;if(fb==='revenge'&&w===0)B.mult=2;
+  if(fa==='drain'){B.cost=Math.max(0,B.cost-2);notes.push(`道連れ：${B.n}のコストが2減った`)}if(fb==='drain'){A.cost=Math.max(0,A.cost-2);notes.push(`道連れ：${A.n}のコストが2減った`)}
+  A.peek=fa==='peek'&&B.hand.length?B.hand[D.round%B.hand.length]:null;
+  B.peek=fb==='peek'&&A.hand.length?A.hand[D.round%A.hand.length]:null;
+  return {va,vb,w,pts,notes};
+}
+function confetti(host,n=40){
+  const cols=['#d8202f','#f2c14e','#06d6a0','#4cc9f0','#ff8fab','#fff'];
+  let h='';for(let i=0;i<n;i++){h+=`<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--d:${(Math.random()*.8+1.2).toFixed(2)}s;--dl:${(Math.random()*.4).toFixed(2)}s;--x:${Math.round(Math.random()*120-60)}px;--rr:${Math.round(Math.random()*720-360)}deg"></i>`}
+  const c=document.createElement('div');c.className='conf';c.innerHTML=h;host.appendChild(c);setTimeout(()=>c.remove(),2600);
+}
+async function reveal(){
+  D.phase='show';$('pick').hidden=true;$('waitBox').hidden=true;$('show').hidden=false;$('next').hidden=true;$('res').textContent='';$('res').className='res';
+  const [A,B]=D.p,w0=[A.w,B.w];const r=resolve();const w1=[A.w,B.w];A.w=w0[0];B.w=w0[1];score();
+  const vals=[r.va,r.vb];
+  $('arena').className='arena';
+  $('arena').innerHTML=[A,B].map((p,i)=>`<div class="slot" id="sl${i}"><div class="who">${esc(p.n)}</div><div class="fl"><div class="bk"><span>？</span></div>${card(p.pick)}</div><div class="val">♥ <span id="v${i}">0</span></div><div class="hbox" id="hb${i}">${hearts(0,10,0)}</div><small style="color:var(--mute)">コスト ${p.pick.c} 使用</small></div>`).join('');
+  await wait(350);$('res').textContent='せーの……';
+  await wait(450);document.querySelectorAll('#arena .fl').forEach(f=>f.classList.add('open'));buzz(20);$('res').textContent='オープン！';
+  await wait(700);
+  const steps=Math.max(vals[0],vals[1],1);
+  for(let k=1;k<=steps;k++){[0,1].forEach(i=>{const v=Math.min(k,vals[i]);$('v'+i).textContent=v;$('hb'+i).innerHTML=hearts(v,10,D.p[i].pick.p)});await wait(Math.max(40,320/steps))}
+  if(r.notes.length){$('res').textContent=r.notes.join('、');await wait(1200)}
+  A.w=w1[0];B.w=w1[1];
+  if(r.w<0){$('arena').classList.add('draw');$('res').textContent='引き分け！';$('res').classList.add('big')}
+  else{
+    const W=$('sl'+r.w),L=$('sl'+(1-r.w));W.classList.add('win');L.classList.add('lose');
+    W.insertAdjacentHTML('beforeend',`<div class="stamp">${r.pts>1?'2勝分!':'WIN!'}</div>`);
+    if(r.w===0){confetti(W,36);buzz([40,40,80])}
+    $('res').textContent=`${D.p[r.w].n}の勝ち！${r.pts>1?'（2勝分）':''}`;$('res').classList.add('big');
+  }
+  score();
+  const pl=r.w>=0?$('p'+r.w):null;if(pl){pl.classList.add('bump');setTimeout(()=>pl.classList.remove('bump'),700)}
+  const end=A.w>=3||B.w>=3||D.round>=5||(!A.hand.length&&!B.hand.length);
+  $('next').hidden=false;$('next').textContent=end?'結果を見る':'次の勝負へ';
+  $('next').onclick=()=>{
+    if(!end){D.round++;pickUI();return}
+    D.over=true;$('show').hidden=true;victory(A.w===B.w?null:A.w>B.w?0:1);
+  };
+}
+function victory(wi){
+  const [A,B]=D.p,v=$('vict');
+  const title=wi===null?'引き分け！':wi===0?'あなたの<br>勝利！':'対戦相手の<br>勝利！';
+  v.innerHTML=`<div class="rays"></div><div class="vin"><p class="vsub">思い出バトル</p><h2>${title}</h2><p class="vsc">${A.w} - ${B.w}</p><p>負けた人は肩もみ（3秒）</p><p class="st" id="vsNote"></p><div class="ctrl"><button class="btn" id="again">もう一回</button><button class="ghost" id="quit">おわる</button></div></div>`;
+  v.classList.add('on');
+  if(wi!==1){confetti(v,70);buzz([60,60,60,60,200]);const t=setInterval(()=>{if(!v.classList.contains('on'))clearInterval(t);else confetti(v,30)},1400)}
+  $('again').onclick=()=>{$('again').disabled=true;$('again').textContent='対戦相手を待っています…';G++;myHand=deck();send({t:'hand',g:G,hand:myHand});maybeStart()};
+  $('quit').onclick=quit;
+}
+function quit(){$('vict').classList.remove('on');D=null;net&&net.close();net=null;$('duelStart').hidden=false;$('guide').hidden=false;$('duelBoard').hidden=true;$('roomBox').hidden=true;netst('')}
+
+/* ---- カードの見方 ---- */
+{const g=$('gcard');const sample=pool().find(c=>c.r==='SSR')||pool()[0];g.innerHTML=card(sample);
+ const tc=g.firstElementChild;
+ const place=()=>{const G=g.getBoundingClientRect();if(!G.width)return;
+  const pos=sel=>{const e=tc.querySelector(sel).getBoundingClientRect();return ((e.top-G.top)+e.height/2)/G.height*100};
+  g.querySelectorAll('.mk').forEach(m=>m.remove());
+  [['.cst','L'],['.nm','R'],['.art','L'],['.hg','R'],['.fx','R'],['.mm span','L'],['.rr','R']].forEach((p,i)=>g.insertAdjacentHTML('beforeend',`<span class="mk" style="left:${p[1]==='L'?-2:102}%;top:${pos(p[0])}%">${i+1}</span>`));};
+ const guideRO=new ResizeObserver(place);guideRO.observe(g);}
+
+/* ---- 管理画面（#admin） ---- */
+$('aFx').innerHTML=Object.entries(FX).map(([k,f])=>`<option value="${k}">コスト${f.c}：${esc(f.n)}</option>`).join('');
+let preUrl='';
+function admPrev(){
+  const fx=$('aFx').value,f=fxOf(fx),rg=f.range;
+  $('aFxT').textContent=f.t+`（思い出度のめやす ${rg[0]}〜${rg[1]}）`;
+  $('aP').min=0;$('aP').max=10;
+  const p=clamp(parseInt($('aP').value)||0,0,10);
+  $('aPT').textContent=(p<rg[0]||p>rg[1])?`めやす（${rg[0]}〜${rg[1]}）から外れています。外れてもOKですが、強すぎ・弱すぎに注意。`:'';
+  $('admPre').innerHTML=card({id:'pre',r:$('aR').value,n:$('aName').value||'カードの名前',m:$('aMemo').value||'一言メモ',fx,p,c:f.c,img:preUrl,h:200});
+}
+$('aFx').onchange=()=>{const rg=fxOf($('aFx').value).range;$('aP').value=Math.round((rg[0]+rg[1])/2);admPrev()};
+['aName','aMemo','aR','aP'].forEach(id=>$(id).addEventListener('input',admPrev));
+$('aFile').onchange=()=>{const f=$('aFile').files[0];if(preUrl)URL.revokeObjectURL(preUrl);preUrl=f?URL.createObjectURL(f):'';admPrev()};
+function shrink(file,max){return new Promise((ok,ng)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):ng(new Error('画像を読み込めませんでした')),'image/jpeg',.86)};im.onerror=()=>ng(new Error('画像を読み込めませんでした'));im.src=URL.createObjectURL(file)})}
+const cx=v=>String(v).replace(/([|=\\])/g,'\\$1');
+async function upload(file,tag,context,max){
+  const fd=new FormData();
+  fd.append('file',await shrink(file,max),'photo.jpg');
+  fd.append('upload_preset',UPLOAD_PRESET);fd.append('tags',tag);
+  if(context)fd.append('context',context);
+  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,{method:'POST',body:fd});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error&&j.error.message||('status '+r.status));
+  return j;
+}
+$('aAdd').onclick=async()=>{
+  const f=$('aFile').files[0],n=$('aName').value.trim();
+  if(!f||!n){$('aSt').textContent='写真と名前を入れてね';return}
+  $('aAdd').disabled=true;$('aSt').textContent='アップロード中…';
+  try{
+    const p=clamp(parseInt($('aP').value)||0,0,10);
+    await upload(f,CARD_TAG,`title=${cx(n)}|memo=${cx($('aMemo').value.trim())}|fx=${$('aFx').value}|r=${$('aR').value}|p=${p}`,1400);
+    $('aSt').textContent=`「${n}」を追加しました！ 1分ほどたってから「更新」を押すと取り込まれます。`;
+    $('aFile').value='';$('aName').value='';$('aMemo').value='';if(preUrl)URL.revokeObjectURL(preUrl);preUrl='';admPrev();
+  }catch(e){$('aSt').textContent='失敗しました：'+e.message}
+  $('aAdd').disabled=false;
+};
+$('bAdd').onclick=async()=>{
+  const f=$('bFile').files[0];if(!f){$('bSt').textContent='写真を選んでね';return}
+  $('bAdd').disabled=true;$('bSt').textContent='アップロード中…';
+  try{await upload(f,BG_TAG,'',1800);$('bSt').textContent='背景の写真を上げました。写真モードのとき、1分ほどたってから「更新」を押すと変わります。';$('bFile').value=''}
+  catch(e){$('bSt').textContent='失敗しました：'+e.message}
+  $('bAdd').disabled=false;
+};
+$('aFx').value='none';$('aFx').onchange();
+
+/* ---- 画面切り替え ---- */
+function route(){
+  const v=(location.hash||'#gacha').slice(1);const ok=['gacha','box','duel','admin'].includes(v)?v:'gacha';
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));
+  document.querySelectorAll('nav a').forEach(a=>a.dataset.v===ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(ok==='box')box();
+}
+addEventListener('hashchange',route);route();ui();
+if(!S.checked&&navigator.onLine)update(); // 初めて開いたときだけ自動で取り込む
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
