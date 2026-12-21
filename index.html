@@ -428,29 +428,18 @@ const COST=6;                       // 1試合で使えるコスト
 // 効果の一覧（新しい効果はここに足す）。c=コスト、range=思い出度のめやす
 const FX={
  none:   {n:'なし',        c:0,range:[5,8],t:'効果なし'},
- plus2:  {n:'ふんばり',    c:1,range:[4,6],t:'自分の思い出度+2'},
- tie:    {n:'ゆずらない',  c:1,range:[4,6],t:'引き分けなら自分の勝ち'},
- next:   {n:'余韻',        c:1,range:[4,6],t:'次の勝負で自分の思い出度+3'},
+ plus:   {n:'ふんばり',    c:1,range:[4,6],t:'相手の思い出度が自分より高いときだけ、自分の思い出度+3'},
+ next:   {n:'余韻',        c:1,range:[4,6],t:'このカードを出した次の勝負で、そのとき出すカードの思い出度+3'},
  peek:   {n:'のぞき見',    c:1,range:[4,6],t:'次の勝負の前に、相手の手札を1枚見られる'},
- half:   {n:'半分こ',      c:2,range:[3,5],t:'相手の思い出度を半分にする'},
+ more:   {n:'おかわり',    c:1,range:[2,5],t:'自分のコレクションからもう1枚引いて、手札に加える'},
  cancel: {n:'既読スルー',  c:2,range:[3,5],t:'相手の効果を消す'},
- revenge:{n:'リベンジ',    c:2,range:[3,5],t:'負けたら、次の勝負で思い出度が2倍'},
- drain:  {n:'道連れ',      c:2,range:[3,5],t:'勝っても負けても、相手のコストを2減らす'},
  rev:    {n:'あまのじゃく',c:3,range:[1,4],t:'この勝負は数字が小さい方が勝ち'},
- dbl:    {n:'本命',        c:3,range:[1,4],t:'勝てば2勝分'},
+ dbl:    {n:'本命',        c:3,range:[4,6],t:'勝てば2勝分'},
  swap:   {n:'いれかえ',    c:3,range:[1,4],t:'おたがいの思い出度を入れ替える'},
+ loop:   {n:'回遊',        c:3,range:[6,8],t:'勝ったら、このカードが手札に戻ってくる。2回目はコストなしで出せる（戻るのは1回だけ）'},
 };
-// はじめから入っているカード（写真なし）。id, レア度, 名前, 思い出度, 効果, 一言メモ, 色
-const BASE=[
- ['b1','N','彼氏の寝ぐせ',6,'none','朝しか見られない',30],
- ['b2','N','土ブロック',2,'rev','家は建たない',28],
- ['b3','N','ただの空気',4,'half','とても新鮮',190],
- ['b4','N','靴下（片方）',7,'none','もう片方は行方不明',260],
- ['b5','N','寝坊',5,'next','あと5分……',220],
- ['b6','R','肩もみ券（3秒）',5,'plus2','延長は応相談',340],
- ['b7','R','コンビニの肉まん',8,'none','半分こする',35],
- ['b8','R','既読スルー',4,'cancel','返事は心の中で',200],
-];
+// はじめから入っているカード（写真なし）。今は使っていない。id, レア度, 名前, 思い出度, 効果, 一言メモ, 色
+const BASE=[];
 // ==========================================================================
 
 const $=id=>document.getElementById(id);
@@ -564,8 +553,9 @@ function charge(){
 }
 let busy=false;
 const got=c=>{S.own[c.id]=(S.own[c.id]||0)+1};
+function noCards(){if(pool().length)return false;$('msg').textContent='まだカードがないよ。コレクションの「更新」を押してね。';return true}
 function one(){
-  if(busy)return;if(S.coins<1){charge();return}
+  if(busy||noCards())return;if(S.coins<1){charge();return}
   busy=true;S.coins--;const c=roll();got(c);save();ui();sfx('pull');
   const f=$('flip');f.classList.remove('open','glow');$('stage').querySelector('.ten')?.remove();f.hidden=false;
   const rare=c.r==='SSR'||c.r==='UR';
@@ -575,7 +565,7 @@ function one(){
   else setTimeout(show,350);
 }
 function ten(){
-  if(busy)return;if(S.coins<10){charge();return}
+  if(busy||noCards())return;if(S.coins<10){charge();return}
   busy=true;S.coins-=10;const cs=[];for(let i=0;i<10;i++){const c=roll();got(c);cs.push(c)}save();ui();sfx('pull');cs.forEach((c,i)=>setTimeout(()=>sfx('tick',i),200+i*60));
   $('flip').hidden=true;$('stage').querySelector('.ten')?.remove();
   const rare=c=>c.r==='SSR'||c.r==='UR';
@@ -684,21 +674,25 @@ const send=d=>net&&net.send(d);
 function deck(){
   const mine=pool().filter(c=>S.own[c.id]);
   let src=[...mine].sort(()=>Math.random()-.5).slice(0,5);
-  if(src.length<5){const fill=baseCards.map(c=>({...c,c:fxOf(c.fx).c})).filter(c=>!src.some(s=>s.id===c.id)).sort(()=>Math.random()-.5);src=src.concat(fill.slice(0,5-src.length))}
-  return src.map(c=>({id:c.id,r:c.r,n:c.n,p:c.p,fx:c.fx,m:c.m,img:c.img||'',h:c.h||0,c:fxOf(c.fx).c}));
+  if(src.length<5){const fill=pool().filter(c=>!src.some(s=>s.id===c.id)).sort(()=>Math.random()-.5);src=src.concat(fill.slice(0,5-src.length))}
+  return src.map(slim);
 }
+const slim=c=>({id:c.id,r:c.r,n:c.n,p:c.p,fx:c.fx,m:c.m,img:c.img||'',h:c.h||0,c:fxOf(c.fx).c});
+// おかわり用：手札に入っていない自分のカード
+function restCards(hand){const ids=new Set(hand.map(c=>c.id));return pool().filter(c=>S.own[c.id]&&!ids.has(c.id)).sort(()=>Math.random()-.5).map(slim)}
 function connected(){netst('つながりました！');sfx('dingdong');G=1;myHand=deck();send({t:'hand',g:G,hand:myHand});maybeStart()}
 function lost(){if(D&&!D.over){modal('接続が切れました','対戦相手との通信が切れました。<br>もう一度部屋をつくってつなぎ直してね。',[{l:'OK',f:quit}])}else netst('接続が切れました')}
 function onMsg(m){
   if(!m||typeof m!=='object')return;
   if(m.t==='hand'){opHand=sanitize(m.hand);opG=+m.g;if(D&&D.over&&opG>G&&$('again')&&!$('again').disabled)$('vsNote').textContent='対戦相手は「もう一回」を押したよ';maybeStart()}
+  else if(m.t==='draw'&&D&&!D.over){const c=sanitize([m.card])[0];if(c){D.p[1].hand.push(c)}}
   else if(m.t==='pick'&&D&&!D.over){D.opPicks[m.round]=m.i;if(m.round===D.round)sfx('ping');markOp();tryReveal()}
 }
 const sanitize=h=>(Array.isArray(h)?h:[]).slice(0,5).map(c=>({id:String(c.id),r:RARS.includes(c.r)?c.r:'N',n:String(c.n||''),p:clamp(+c.p||0,0,10),fx:FX[c.fx]?c.fx:'none',m:String(c.m||''),img:/^https:\/\/res\.cloudinary\.com\//.test(c.img||'')?c.img:'',h:+c.h||0,c:fxOf(c.fx).c}));
 function maybeStart(){
   if(!myHand||!opHand||opG!==G)return;
   const pl=(n,h)=>({n,hand:h.map(c=>({...c})),cost:COST,w:0,bonus:0,mult:1,peek:null,pick:null});
-  D={p:[pl('あなた',myHand),pl('対戦相手',opHand)],round:1,myPicks:{},opPicks:{},over:false,phase:'pick'};
+  D={p:[pl('あなた',myHand),pl('対戦相手',opHand)],round:1,myPicks:{},opPicks:{},over:false,phase:'pick',rest:restCards(myHand)};
   myHand=null;opHand=null;
   $('vict').classList.remove('on');$('cover').classList.remove('on');
   $('duelStart').hidden=true;$('guide').hidden=true;$('duelBoard').hidden=false;
@@ -744,23 +738,23 @@ function resolve(){
   if(fa==='cancel'&&fb==='cancel'){fa=fb='none';notes.push('既読スルーどうしで打ち消し合った')}
   else if(fa==='cancel'){if(fb!=='none')notes.push(`${A.n}の既読スルーで${B.n}の効果が消えた`);fb='none'}
   else if(fb==='cancel'){if(fa!=='none')notes.push(`${B.n}の既読スルーで${A.n}の効果が消えた`);fa='none'}
-  let va=a.p*A.mult+A.bonus,vb=b.p*B.mult+B.bonus;
-  if(A.mult>1||A.bonus)notes.push(`${A.n}は前の勝負の効果で♥${va}`);if(B.mult>1||B.bonus)notes.push(`${B.n}は前の勝負の効果で♥${vb}`);
-  A.mult=B.mult=1;A.bonus=B.bonus=0;
+  let va=a.p+A.bonus,vb=b.p+B.bonus;
+  if(A.bonus)notes.push(`${A.n}は余韻で♥${va}`);if(B.bonus)notes.push(`${B.n}は余韻で♥${vb}`);
+  A.bonus=B.bonus=0;
   if((fa==='swap')!==(fb==='swap')){[va,vb]=[vb,va];notes.push('いれかえ発動：思い出度が入れ替わった')}
-  if(fa==='plus2')va+=2;if(fb==='plus2')vb+=2;
-  if(fa==='half'){vb=Math.floor(vb/2);notes.push(`${B.n}の思い出度が半分に`)}if(fb==='half'){va=Math.floor(va/2);notes.push(`${A.n}の思い出度が半分に`)}
+  const pa=fa==='plus'&&vb>va,pb=fb==='plus'&&va>vb;
+  if(pa){va+=3;notes.push(`${A.n}のふんばり：♥+3`)}if(pb){vb+=3;notes.push(`${B.n}のふんばり：♥+3`)}
   const rev=(fa==='rev')!==(fb==='rev');if(rev)notes.push('あまのじゃく発動：小さい方が勝ち');
-  let w=va===vb?-1:((va>vb)!==rev?0:1);
-  if(w===-1){if(fa==='tie'&&fb!=='tie')w=0;else if(fb==='tie'&&fa!=='tie')w=1}
+  const w=va===vb?-1:((va>vb)!==rev?0:1);
   let pts=1;if(w===0&&fa==='dbl')pts=2;if(w===1&&fb==='dbl')pts=2;
   if(w>=0)D.p[w].w+=pts;
   if(fa==='next')A.bonus=3;if(fb==='next')B.bonus=3;
-  if(fa==='revenge'&&w===1)A.mult=2;if(fb==='revenge'&&w===0)B.mult=2;
-  if(fa==='drain'){B.cost=Math.max(0,B.cost-2);notes.push(`道連れ：${B.n}のコストが2減った`)}if(fb==='drain'){A.cost=Math.max(0,A.cost-2);notes.push(`道連れ：${A.n}のコストが2減った`)}
+  // 回遊：勝ったら手札に戻る（2回目はコスト0・効果なし）
+  const back=(P,c)=>{P.hand.push({...c,id:c.id+'~',fx:'none',c:0,m:'回遊で戻ってきた'});notes.push(`回遊：「${c.n}」が${P.n}の手札に戻ってきた`)};
+  if(fa==='loop'&&w===0)back(A,a);if(fb==='loop'&&w===1)back(B,b);
   A.peek=fa==='peek'&&B.hand.length?B.hand[D.round%B.hand.length]:null;
   B.peek=fb==='peek'&&A.hand.length?A.hand[D.round%A.hand.length]:null;
-  return {va,vb,w,pts,notes};
+  return {va,vb,w,pts,notes,fa,fb};
 }
 function confetti(host,n=40){
   const cols=['#d8202f','#f2c14e','#06d6a0','#4cc9f0','#ff8fab','#fff'];
@@ -770,6 +764,8 @@ function confetti(host,n=40){
 async function reveal(){
   D.phase='show';$('pick').hidden=true;$('waitBox').hidden=true;$('show').hidden=false;$('next').hidden=true;$('res').textContent='';$('res').className='res';
   const [A,B]=D.p,w0=[A.w,B.w];const r=resolve();const w1=[A.w,B.w];A.w=w0[0];B.w=w0[1];score();
+  if(r.fa==='more'){const c=D.rest.shift();if(c){A.hand.push(c);send({t:'draw',round:D.round,card:c});r.notes.push(`おかわり：「${c.n}」が手札に入った`)}else r.notes.push('おかわりできるカードがなかった')}
+  if(r.fb==='more')r.notes.push(`${B.n}はおかわりで1枚引いた`);
   const vals=[r.va,r.vb];
   $('arena').className='arena';
   $('arena').innerHTML=[A,B].map((p,i)=>`<div class="slot" id="sl${i}"><div class="who">${esc(p.n)}</div><div class="fl"><div class="bk"><span>？</span></div>${card(p.pick)}</div><div class="val">♥ <span id="v${i}">0</span></div><div class="hbox" id="hb${i}">${hearts(0,10,0)}</div><small style="color:var(--mute)">コスト ${p.pick.c} 使用</small></div>`).join('');
@@ -809,7 +805,7 @@ function victory(wi){
 function quit(){$('vict').classList.remove('on');D=null;net&&net.close();net=null;$('duelStart').hidden=false;$('guide').hidden=false;$('duelBoard').hidden=true;showCode('');$('mkRoom').textContent='番号を出す';$('joinCode').value='';paintJoin();netst('')}
 
 /* ---- カードの見方 ---- */
-{const g=$('gcard');const sample=pool().find(c=>c.r==='SSR')||pool()[0];g.innerHTML=card(sample);
+{const g=$('gcard');const sample=pool().find(c=>c.r==='SSR')||pool()[0]||{id:'s',r:'SSR',n:'カードの名前',p:6,fx:'plus',c:1,m:'一言メモ',h:200};g.innerHTML=card(sample);
  const tc=g.firstElementChild;
  const place=()=>{const G=g.getBoundingClientRect();if(!G.width)return;
   const pos=sel=>{const e=tc.querySelector(sel).getBoundingClientRect();return ((e.top-G.top)+e.height/2)/G.height*100};
