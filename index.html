@@ -217,12 +217,14 @@ main{position:relative;max-width:620px;margin:0 auto;padding:8px 16px 40px}
 .wait{text-align:center;color:var(--mute);font-weight:800;margin:10px 0 0}
 .peek{background:var(--deep);border-radius:12px;padding:8px 12px;font-size:14px;margin-top:8px;text-align:center}
 .peek b{color:var(--gold)}
+.peek{display:flex;align-items:center;gap:14px;text-align:start;border:2px solid var(--gold);animation:pop .35s both;max-width:420px;margin:10px auto 0;line-height:1.5}
+.pkc{width:78px;flex:none}.pkc .tc{padding:4px;border-width:3px}.pkc .tc .fx,.pkc .tc .mm,.pkc .tc .hg .hearts{display:none}.pkc .tc .hg b::before{content:"♥ "}.pkc .tc .hg{justify-content:flex-end;margin:0}
 .opst{font-size:12px;color:var(--mute);margin-top:2px}
 .opst.ok{color:var(--gold)}
 .adm{display:grid;gap:4px}
 .adm label{font-size:14px;color:var(--mute);margin-top:10px}
 .adm input,.adm select,.adm textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:0;background:var(--ink);color:#1b1b1b;min-height:48px;width:100%}
-.adm .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.adm .two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .adm .hint{font-size:13px;color:var(--mute)}
 .admgrid{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:520px){.admgrid{grid-template-columns:1fr}.admgrid .pre{max-width:200px;margin:0 auto}}
@@ -275,6 +277,43 @@ main{position:relative;max-width:620px;margin:0 auto;padding:8px 16px 40px}
 .snd[aria-pressed=false]{color:var(--mute)}
 .panel{background:var(--deep);border-radius:14px;padding:14px 16px;margin-top:14px}
 .panel h2{font-size:22px;margin-bottom:6px}
+
+[hidden]{display:none!important}
+/* ---- 軽量化：雪は位置ではなく移動で動かす（再描画しない） ---- */
+.snow{inset:-280px 0 0 0;animation-name:fall2;will-change:transform}
+@keyframes fall2{to{transform:translateY(280px)}}
+[data-season=summer] .snow{inset:0}
+/* キラキラは目立つ場所だけ（手札やコレクションでは止める） */
+.tc.SSR,.tc.UR{animation:none}
+.flip .tc.SSR,.flip .tc.UR,.slot .tc.SSR,.slot .tc.UR{animation:holo 4s ease infinite}
+.pv .tc{animation:pop .3s both}
+/* ---- 手札：小さいカードは名前・写真・♥・コストだけ ---- */
+.fan{--w:clamp(78px,23vw,112px);--sp:calc((min(100vw - 84px,520px) - var(--w)) / max(var(--n) - 1,1));height:calc(var(--w)*1.4 + 30px);margin:14px auto 34px;max-width:560px}
+.fan button{--x:calc(var(--k) * min(var(--sp),var(--w) * .9));transition:transform .15s ease-out}
+.fan .tc{padding:5px;border-width:4px;border-radius:12px}
+.fan .tc .fx,.fan .tc .mm,.fan .tc .hg .hearts{display:none}
+.fan .tc .art{margin:4px 0;border-radius:6px}
+.fan .tc .hg{justify-content:flex-end;margin:0}
+.fan .tc .hg b::before{content:"♥ "}
+.fan .tc .hg b{font-size:clamp(14px,16cqi,22px)}
+.fan .tc .nm{font-size:clamp(10px,11cqi,15px)}
+.fan .tc .cst{width:clamp(18px,20cqi,28px);font-size:clamp(10px,12cqi,16px)}
+.pv:not(:has(.tc)){aspect-ratio:auto;height:clamp(90px,18dvh,160px);font-size:13px}
+#pick .ctrl{margin-top:0!important;position:static}
+.pv{width:clamp(120px,calc((100dvh - 470px)*.716),210px)}
+/* ---- 残りコストを大きく ---- */
+.score .cl{display:block;font-size:14px;margin-top:2px}
+.score .cl em{font-style:normal;font-family:"Dela Gothic One";font-size:24px;color:#7cc4e6;vertical-align:-2px}
+.score .cl em.wl{color:var(--gold)}
+.score .cbar i{width:16px;height:16px}
+.score .cbar i{transition:opacity .3s,transform .3s}
+.score .cbar i.used{background:transparent;box-shadow:inset 0 0 0 2px #ffffff26}
+.score .cbar i.will{animation:blink .8s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25;transform:scale(.8)}}
+/* ---- 勝ち負けをはっきり ---- */
+.stamp.lose{background:#2b3a4a;border-color:#8aa0b5;box-shadow:0 6px 0 #141d26,0 0 24px #0008;color:#cfe0f0}
+.res.big.me{color:var(--gold)}
+.res.big.op{color:#9fb6cc}
 </style>
 </head>
 <body>
@@ -284,7 +323,7 @@ main{position:relative;max-width:620px;margin:0 auto;padding:8px 16px 40px}
 <main>
 
 <section class="view" id="v-gacha">
-  <p class="rate" id="rate"></p>
+  <p class="rate" id="rate" hidden></p>
   <div class="stage" id="stage">
     <div class="flip" id="flip"><div class="bk"><span>？</span></div><div class="tc" id="big"></div></div>
   </div>
@@ -340,7 +379,7 @@ main{position:relative;max-width:620px;margin:0 auto;padding:8px 16px 40px}
         <li>集めたカードから5枚が手札になる</li>
         <li>1枚ずつ伏せて出して、同時にめくる</li>
         <li>♥思い出度の多い方が勝ち。効果で逆転もある</li>
-        <li>1試合で使えるコストは6まで</li>
+        <li>1試合で使えるコストは4まで。強いカードはコストが高いので、どこで出すかが勝負</li>
         <li>先に3勝した方の勝ち</li>
       </ol>
       <p class="hint2">対戦中は二人ともネットにつながっている必要があります。</p>
@@ -350,7 +389,7 @@ main{position:relative;max-width:620px;margin:0 auto;padding:8px 16px 40px}
       <div class="gw">
         <div class="gcard" id="gcard"></div>
         <ol class="gl">
-          <li><b>1</b><div><em>コスト</em><br><span>出すと減る。1試合で合計6まで</span></div></li>
+          <li><b>1</b><div><em>コスト</em><br><span>出すと減る。1試合で合計4まで</span></div></li>
           <li><b>2</b><div><em>カードの名前</em></div></li>
           <li><b>3</b><div><em>写真</em></div></li>
           <li><b>4</b><div><em>思い出度（ハートのゲージ）</em><br><span>勝負する数字。多い方が勝ち</span></div></li>
@@ -394,6 +433,7 @@ main{position:relative;max-width:620px;margin:0 auto;padding:8px 16px 40px}
       <div class="two">
         <div><label for="aR">レア度</label><select id="aR"><option>N</option><option>R</option><option selected>SSR</option><option>UR</option></select></div>
         <div><label for="aP">思い出度</label><input id="aP" type="number" inputmode="numeric"></div>
+        <div><label for="aC">コスト</label><select id="aC"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
       </div>
       <p class="hint" id="aPT"></p>
       <div class="ctrl" style="justify-content:flex-start;margin-top:12px"><button class="btn" id="aAdd">カードを追加</button></div>
@@ -424,7 +464,7 @@ const SEASON='winter';              // winter（クリスマス）/ spring（桜
 const BG_MODE='season';             // 'season'＝季節の背景 / 'photo'＝Cloudinaryの写真を背景にする
 const BG_TAG='haikei';              // 背景の写真につく目印（いちばん新しい1枚が使われる）
 const PITY=100;                     // 何回目でSSRが確定するか
-const COST=6;                       // 1試合で使えるコスト
+const COST=4;                       // 1試合で使えるコスト
 // 効果の一覧（新しい効果はここに足す）。c=コスト、range=思い出度のめやす
 const FX={
  none:   {n:'なし',        c:0,range:[5,8],t:'効果なし'},
@@ -440,6 +480,9 @@ const FX={
 };
 // はじめから入っているカード（写真なし）。今は使っていない。id, レア度, 名前, 思い出度, 効果, 一言メモ, 色
 const BASE=[];
+// カードごとのコスト（1試合で合計4まで）。ここに無いカードは、効果ごとの決まったコストになる
+const COST_BY_NAME={'あの日の海':2,'夜景とふたり':3,'流し忘れ':0,'GIVE & GIVE':2,'ポーカーフェイス':1,'流し忘れ、ふたたび':0,'人間メガネ':1,'僕のアイコス':0,'ウインク未遂':1,'大阪の駐車場':0,'完全再現':1,'南国の夕暮れ':1,'考える人（3連写）':0,'ジンベエザメと泳いだ日':3,'恐縮です':0,'スーツの日':1,'どしたん話聞こか':1,'お忍び女優':1,'バイトおつかれ!!':1,'バッグかぶり弾き語り':2,'パンパンパン':0,'ケロリンの人':1,'たくあん主役':0,'中身はなーんだ':1,'喫茶店デート':0,'タピオカ':0,'ハートのラテ':1,'ふたりでナチョス':1};
+const costOf=c=>Number.isInteger(c.cost)?c.cost:(c.n in COST_BY_NAME?COST_BY_NAME[c.n]:fxOf(c.fx).c);
 // ==========================================================================
 
 const $=id=>document.getElementById(id);
@@ -507,7 +550,7 @@ const RARS=['N','R','SSR','UR'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const imgUrl=(r,w)=>`https://res.cloudinary.com/${CLOUD_NAME}/image/upload/c_fill,w_${w},h_${Math.round(w*1.1)},g_auto,q_auto,f_auto/v${r.version}/${r.public_id}.${r.format}`;
 const baseCards=BASE.map(a=>({id:a[0],r:a[1],n:a[2],p:a[3],fx:a[4],m:a[5],h:a[6]}));
-function pool(){return [...baseCards,...S.cloud].map(c=>({...c,c:fxOf(c.fx).c}))}
+function pool(){return [...baseCards,...S.cloud].map(c=>({...c,c:costOf(c)}))}
 const byId=id=>pool().find(c=>c.id===id);
 const HEART='<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg>';
 const hearts=(n,max=10,base=n)=>{let o='';for(let k=0;k<Math.max(max,n);k++)o+=HEART.replace('<svg','<svg class="'+(k<Math.min(base,n)?'on':k<n?'bon':'')+'"');return `<div class="hearts">${o}</div>`};
@@ -602,7 +645,7 @@ async function listTag(tag){
 function toCard(r){
   const x=(r.context&&r.context.custom)||{};
   const fx=FX[x.fx]?x.fx:'none',rg=fxOf(fx).range;
-  return {id:r.public_id,r:RARS.includes(x.r)?x.r:'SSR',n:x.title||'思い出',m:x.memo||'',fx,p:clamp(parseInt(x.p)||Math.round((rg[0]+rg[1])/2),0,10),img:imgUrl(r,600),t:r.created_at};
+  return {id:r.public_id,r:RARS.includes(x.r)?x.r:'SSR',n:x.title||'思い出',m:x.memo||'',fx,p:clamp(parseInt(x.p)||Math.round((rg[0]+rg[1])/2),0,10),img:imgUrl(r,600),t:r.created_at,...(/^[0-4]$/.test(x.c||'')?{cost:+x.c}:{})};
 }
 async function update(){
   $('upd').disabled=true;$('updmsg').textContent='新しいカードを確認中…';
@@ -682,10 +725,10 @@ const send=d=>net&&net.send(d);
 function deck(){
   const mine=pool().filter(c=>S.own[c.id]);
   let src=[...mine].sort(()=>Math.random()-.5).slice(0,5);
-  if(src.length<5){const fill=pool().filter(c=>!src.some(s=>s.id===c.id)).sort(()=>Math.random()-.5);src=src.concat(fill.slice(0,5-src.length))}
+  if(src.length<5){const all=pool().filter(c=>!src.some(s=>s.id===c.id)),nr=all.filter(c=>c.r==='N'||c.r==='R');const fill=(nr.length>=5-src.length?nr:all).sort(()=>Math.random()-.5);src=src.concat(fill.slice(0,5-src.length))}
   return src.map(slim);
 }
-const slim=c=>({id:c.id,r:c.r,n:c.n,p:c.p,fx:c.fx,m:c.m,img:c.img||'',h:c.h||0,c:fxOf(c.fx).c});
+const slim=c=>({id:c.id,r:c.r,n:c.n,p:c.p,fx:c.fx,m:c.m,img:c.img||'',h:c.h||0,c:costOf(c)});
 // おかわり用：手札に入っていない自分のカード
 function restCards(hand){const ids=new Set(hand.map(c=>c.id));return pool().filter(c=>S.own[c.id]&&!ids.has(c.id)).sort(()=>Math.random()-.5).map(slim)}
 function connected(){netst('つながりました！');sfx('dingdong');G=1;myHand=deck();send({t:'hand',g:G,hand:myHand});maybeStart()}
@@ -696,7 +739,7 @@ function onMsg(m){
   else if(m.t==='draw'&&D&&!D.over){const c=sanitize([m.card])[0];if(c){D.p[1].hand.push(c)}}
   else if(m.t==='pick'&&D&&!D.over){D.opPicks[m.round]=m.i;if(m.round===D.round)sfx('ping');markOp();tryReveal()}
 }
-const sanitize=h=>(Array.isArray(h)?h:[]).slice(0,5).map(c=>({id:String(c.id),r:RARS.includes(c.r)?c.r:'N',n:String(c.n||''),p:clamp(+c.p||0,0,10),fx:FX[c.fx]?c.fx:'none',m:String(c.m||''),img:/^https:\/\/res\.cloudinary\.com\//.test(c.img||'')?c.img:'',h:+c.h||0,c:fxOf(c.fx).c}));
+const sanitize=h=>(Array.isArray(h)?h:[]).slice(0,5).map(c=>({id:String(c.id),r:RARS.includes(c.r)?c.r:'N',n:String(c.n||''),p:clamp(+c.p||0,0,10),fx:FX[c.fx]?c.fx:'none',m:String(c.m||''),img:/^https:\/\/res\.cloudinary\.com\//.test(c.img||'')?c.img:'',h:+c.h||0,c:Number.isInteger(+c.c)?clamp(+c.c,0,COST):fxOf(c.fx).c}));
 function maybeStart(){
   if(!myHand||!opHand||opG!==G)return;
   const pl=(n,h)=>({n,hand:h.map(c=>({...c})),cost:COST,w:0,bonus:0,mult:1,peek:null,pick:null});
@@ -710,18 +753,19 @@ function markOp(){const el=$('opst');if(el){const done=D.opPicks[D.round]!==unde
 function score(){
   [0,1].forEach(i=>{const p=D.p[i];const will=(i===0&&sel!==null&&D.phase==='pick')?p.hand[sel].c:0;
    $('p'+i).className='pl'+(i===0&&D.phase==='pick'?' me':'');
-   $('p'+i).innerHTML=`${esc(p.n)}<b>${p.w}勝</b><small>コスト 残り${p.cost}${will?` → ${p.cost-will}`:''} / ${COST}</small><div class="cbar">${Array.from({length:COST},(_,k)=>`<i class="${k>=p.cost?'used':k>=p.cost-will?'will':''}"></i>`).join('')}</div>${i===1&&D.phase!=='show'?'<div class="opst" id="opst"></div>':''}`});
+   $('p'+i).innerHTML=`${esc(p.n)}<b>${p.w}勝</b><small class="cl">残りコスト <em>${p.cost}</em>${will?` → <em class="wl">${p.cost-will}</em>`:''}</small><div class="cbar">${Array.from({length:COST},(_,k)=>`<i class="${k>=p.cost?'used':k>=p.cost-will?'will':''}"></i>`).join('')}</div>${i===1&&D.phase!=='show'?'<div class="opst" id="opst"></div>':''}`});
   markOp();
 }
 function pickUI(){
   D.phase='pick';const p=D.p[0];sel=null;
   $('pick').hidden=false;$('show').hidden=true;$('waitBox').hidden=true;score();
   $('turn').textContent=`第${D.round}戦：1枚選んで伏せて出す`;
-  $('peek').innerHTML=p.peek?`<div class="peek">のぞき見：対戦相手の手札に<b>「${esc(p.peek.n)}」</b>（♥${p.peek.p}・コスト${p.peek.c}）があるよ</div>`:'';
-  const any=p.hand.some(c=>c.c<=p.cost),n=p.hand.length,sp=`min(15vw, 66px)`;
+  $('peek').innerHTML=p.peek?`<div class="peek"><div class="pkc">${card(p.peek)}</div><div><b>のぞき見発動！</b><br>対戦相手の手札に<br><b>「${esc(p.peek.n)}」</b><br>（♥${p.peek.p}・コスト${p.peek.c}）があるよ</div></div>`:'';
+  const any=p.hand.some(c=>c.c<=p.cost),n=p.hand.length;$('hand').style.setProperty('--n',n);
   $('pv').innerHTML='ここに選んだカードが出るよ';
-  $('hand').innerHTML=p.hand.map((c,i)=>{const k=i-(n-1)/2;return `<button aria-pressed="false" data-i="${i}" ${c.c>p.cost?'disabled':''} style="--x:calc(${k} * ${sp});--r:${k*7}deg;--y:${k*k*4}px;z-index:${i+1}" aria-label="${esc(c.n)}、思い出度${c.p}、コスト${c.c}">${card(c)}</button>`}).join('');
-  $('hand').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('hand').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');sel=+b.dataset.i;sfx('tap');$('pv').innerHTML=card(p.hand[sel]);$('play').disabled=false;$('play').textContent='このカードで勝負';score()});
+  requestAnimationFrame(()=>{const t=$('turn').getBoundingClientRect().top;if(t<60||t>innerHeight*.4)scrollTo({top:scrollY+t-70,behavior:'smooth'})});
+  $('hand').innerHTML=p.hand.map((c,i)=>{const k=i-(n-1)/2;return `<button aria-pressed="false" data-i="${i}" ${c.c>p.cost?'disabled':''} style="--k:${k};--r:${k*(n>5?4:6)}deg;--y:${k*k*3}px;z-index:${i+1}" aria-label="${esc(c.n)}、思い出度${c.p}、コスト${c.c}">${card(c)}</button>`}).join('');
+  $('hand').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('hand').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');sel=+b.dataset.i;sfx('tap');$('pv').innerHTML=card(p.hand[sel]);$('play').disabled=false;$('play').textContent=p.hand[sel].c?`コスト${p.hand[sel].c}で勝負`:'このカードで勝負';score();requestAnimationFrame(()=>$('play').scrollIntoView({block:'nearest',behavior:'smooth'}))});
   $('play').disabled=any;$('play').textContent=any?'このカードで勝負':'出せるカードがないのでパス';
 }
 $('play').onclick=()=>{
@@ -760,6 +804,7 @@ function resolve(){
   // 回遊：勝ったら手札に戻る（2回目はコスト0・効果なし）
   const back=(P,c)=>{P.hand.push({...c,id:c.id+'~',fx:'none',c:0,m:'回遊で戻ってきた'});notes.push(`回遊：「${c.n}」が${P.n}の手札に戻ってきた`)};
   if(fa==='loop'&&w===0)back(A,a);if(fb==='loop'&&w===1)back(B,b);
+  if(fa==='peek')notes.push(`${A.n}ののぞき見：次の勝負で対戦相手の手札が1枚見える`);if(fb==='peek')notes.push(`${B.n}ののぞき見：次の勝負で手札を1枚見られる`);
   A.peek=fa==='peek'&&B.hand.length?B.hand[D.round%B.hand.length]:null;
   B.peek=fb==='peek'&&A.hand.length?A.hand[D.round%A.hand.length]:null;
   return {va,vb,w,pts,notes,fa,fb};
@@ -788,9 +833,11 @@ async function reveal(){
   if(r.w<0){$('arena').classList.add('draw');$('res').textContent='引き分け！';$('res').classList.add('big')}
   else{
     const W=$('sl'+r.w),L=$('sl'+(1-r.w));W.classList.add('win');L.classList.add('lose');
-    W.insertAdjacentHTML('beforeend',`<div class="stamp">${r.pts>1?'2勝分!':'WIN!'}</div>`);
-    if(r.w===0){confetti(W,36);buzz([40,40,80])}
-    $('res').textContent=`${D.p[r.w].n}の勝ち！${r.pts>1?'（2勝分）':''}`;$('res').classList.add('big');
+    // 自分のカードにだけ「WIN!」か「LOSE…」を出す
+    const mine=$('sl0');
+    mine.insertAdjacentHTML('beforeend',r.w===0?`<div class="stamp">${r.pts>1?'2勝分!':'WIN!'}</div>`:`<div class="stamp lose">LOSE…</div>`);
+    if(r.w===0){confetti(W,36);buzz([40,40,80])}else buzz(60);
+    $('res').textContent=r.w===0?`あなたの勝ち！${r.pts>1?'（2勝分）':''}`:`あなたの負け…${r.pts>1?'（対戦相手に2勝分）':''}`;$('res').classList.add('big',r.w===0?'me':'op');
   }
   score();
   const pl=r.w>=0?$('p'+r.w):null;if(pl){pl.classList.add('bump');setTimeout(()=>pl.classList.remove('bump'),700)}
@@ -822,7 +869,7 @@ function quit(){$('vict').classList.remove('on');D=null;net&&net.close();net=nul
  const guideRO=new ResizeObserver(place);guideRO.observe(g);}
 
 /* ---- 管理画面（#admin） ---- */
-$('aFx').innerHTML=Object.entries(FX).map(([k,f])=>`<option value="${k}">コスト${f.c}：${esc(f.n)}</option>`).join('');
+$('aFx').innerHTML=Object.entries(FX).map(([k,f])=>`<option value="${k}">${esc(f.n)}</option>`).join('');
 let preUrl='';
 function admPrev(){
   const fx=$('aFx').value,f=fxOf(fx),rg=f.range;
@@ -830,10 +877,10 @@ function admPrev(){
   $('aP').min=0;$('aP').max=10;
   const p=clamp(parseInt($('aP').value)||0,0,10);
   $('aPT').textContent=(p<rg[0]||p>rg[1])?`めやす（${rg[0]}〜${rg[1]}）から外れています。外れてもOKですが、強すぎ・弱すぎに注意。`:'';
-  $('admPre').innerHTML=card({id:'pre',r:$('aR').value,n:$('aName').value||'カードの名前',m:$('aMemo').value||'一言メモ',fx,p,c:f.c,img:preUrl,h:200});
+  $('admPre').innerHTML=card({id:'pre',r:$('aR').value,n:$('aName').value||'カードの名前',m:$('aMemo').value||'一言メモ',fx,p,c:+$('aC').value,img:preUrl,h:200});
 }
-$('aFx').onchange=()=>{const rg=fxOf($('aFx').value).range;$('aP').value=Math.round((rg[0]+rg[1])/2);admPrev()};
-['aName','aMemo','aR','aP'].forEach(id=>$(id).addEventListener('input',admPrev));
+$('aFx').onchange=()=>{const f=fxOf($('aFx').value),rg=f.range;$('aP').value=Math.round((rg[0]+rg[1])/2);$('aC').value=String(f.c);admPrev()};
+['aName','aMemo','aR','aP','aC'].forEach(id=>$(id).addEventListener('input',admPrev));
 $('aFile').onchange=()=>{const f=$('aFile').files[0];if(preUrl)URL.revokeObjectURL(preUrl);preUrl=f?URL.createObjectURL(f):'';admPrev()};
 function shrink(file,max){return new Promise((ok,ng)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):ng(new Error('画像を読み込めませんでした')),'image/jpeg',.86)};im.onerror=()=>ng(new Error('画像を読み込めませんでした'));im.src=URL.createObjectURL(file)})}
 const cx=v=>String(v).replace(/([|=\\])/g,'\\$1');
@@ -853,7 +900,7 @@ $('aAdd').onclick=async()=>{
   $('aAdd').disabled=true;$('aSt').textContent='アップロード中…';
   try{
     const p=clamp(parseInt($('aP').value)||0,0,10);
-    await upload(f,CARD_TAG,`title=${cx(n)}|memo=${cx($('aMemo').value.trim())}|fx=${$('aFx').value}|r=${$('aR').value}|p=${p}`,1400);
+    await upload(f,CARD_TAG,`title=${cx(n)}|memo=${cx($('aMemo').value.trim())}|fx=${$('aFx').value}|r=${$('aR').value}|p=${p}|c=${$('aC').value}`,1400);
     $('aSt').textContent=`「${n}」を追加しました！ 1分ほどたってから「更新」を押すと取り込まれます。`;
     $('aFile').value='';$('aName').value='';$('aMemo').value='';if(preUrl)URL.revokeObjectURL(preUrl);preUrl='';admPrev();
   }catch(e){$('aSt').textContent='失敗しました：'+e.message}
