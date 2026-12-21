@@ -625,6 +625,13 @@ $('upd').onclick=update;
 /* ---- 対戦：通信 ---- */
 const LOCAL=new URLSearchParams(location.search).has('local'); // 動作確認用（同じ端末の2タブ）
 const PREFIX='omoidegacha-yt5-';
+// 中継サーバー（Metered Open Relay・無料プラン）。モバイル回線どうしでもつながるようにする
+const TURN_USER='29c73a3938f50ef0bb9958a8',TURN_PASS='hXUrE+y+nYxgX8Pw';
+const ICE={iceServers:[
+  {urls:'stun:stun.relay.metered.ca:80'},
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:['turn:standard.relay.metered.ca:80','turn:standard.relay.metered.ca:80?transport=tcp','turn:standard.relay.metered.ca:443','turns:standard.relay.metered.ca:443?transport=tcp'],username:TURN_USER,credential:TURN_PASS},
+]};
 let net=null;
 function mkNet(code,isHost,onOpen,onData,onClose,onErr){
   if(LOCAL){
@@ -634,7 +641,7 @@ function mkNet(code,isHost,onOpen,onData,onClose,onErr){
     return {send:d=>bc.postMessage({from:me,d}),close:()=>bc.close()};
   }
   if(typeof Peer==='undefined'){onErr('通信の部品が読み込めませんでした。ネットにつながっているか確かめてね。');return null}
-  let conn=null;const peer=isHost?new Peer(PREFIX+code):new Peer();
+  let conn=null;const opts={config:ICE};const peer=isHost?new Peer(PREFIX+code,opts):new Peer(opts);
   const wire=c=>{conn=c;c.on('open',onOpen);c.on('data',onData);c.on('close',onClose);c.on('error',()=>onClose())};
   peer.on('error',e=>{
     if(e.type==='unavailable-id')onErr('dup');
@@ -663,7 +670,8 @@ function join(){
   const code=$('joinCode').value.replace(/\D/g,'');
   if(code.length!==4){netst('4けたの番号を入れてね');return}
   net&&net.close();netst('つないでいます',1);
-  net=mkNet(code,false,connected,onMsg,lost,e=>netst(e));
+  const myNet=net=mkNet(code,false,connected,onMsg,lost,e=>netst(e));
+  setTimeout(()=>{if(net===myNet&&!D)netst('つながりにくいみたい。番号を確かめて、もう一度入れてみてね')},25000);
 }
 $('mkRoom').onclick=host;$('joinBtn').onclick=join;
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join()});
