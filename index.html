@@ -310,6 +310,53 @@ main{position:relative;max-width:620px;margin:0 auto;padding:8px 16px 40px}
 .score .cbar i.used{background:transparent;box-shadow:inset 0 0 0 2px #ffffff26}
 .score .cbar i.will{animation:blink .8s ease-in-out infinite}
 @keyframes blink{50%{opacity:.25;transform:scale(.8)}}
+/* ---- デッキ ---- */
+#toast{white-space:nowrap;position:fixed;left:50%;bottom:96px;translate:-50% 20px;z-index:60;background:var(--ink);color:#1b1b1b;font-weight:800;padding:12px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s,translate .2s;box-shadow:0 6px 18px #0006}
+#toast.on{opacity:1;translate:-50% 0}
+.deckbox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--deep);border-radius:16px;padding:10px 12px 10px 16px;margin:0 auto 14px;max-width:420px;text-align:start}
+.deckbox b{display:block;font-size:15px}.deckbox span{font-size:13px;color:var(--mute)}
+.deckbox .ghost{min-height:48px;padding:0 16px;flex:none}
+.dhead{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 10px;text-align:center}
+.dhead .hs{margin:4px 0 8px}
+.dcount{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-weight:800}
+.dcount span{background:var(--deep);border-radius:99px;padding:6px 12px;font-size:14px}
+.dcount .ng{color:#ff8a8a;outline:2px solid #ff8a8a}
+.dcount .ok{color:#7ee2a8}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;padding:4px 2px 90px}
+.dgrid button{position:relative;padding:0;border-radius:14px;background:none;transition:transform .15s}
+.dgrid button .tc{padding:4px;border-width:3px;border-radius:12px}
+.dgrid .tc .fx,.dgrid .tc .mm,.dgrid .tc .hg .hearts{display:none}
+.dgrid .tc .hg{justify-content:flex-end;margin:0}.dgrid .tc .hg b::before{content:"♥ "}
+.dgrid .tc.SSR,.dgrid .tc.UR{animation:none}
+.dgrid button[aria-pressed=false]{opacity:.45;filter:grayscale(.5)}
+.dgrid button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px}
+.dgrid button[data-n="2"]::after{content:"×2";font-size:12px;width:32px;border-radius:99px}
+.dgrid .dup{position:absolute;left:4px;bottom:4px;z-index:3;font-size:10px;font-weight:800;background:#000a;color:#fff;border-radius:99px;padding:2px 6px}
+.dgrid button[aria-pressed=true]::after{content:"✓";position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#3a2400;font-weight:800;display:grid;place-items:center;z-index:3}
+.dbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--deep) 92%,transparent)}
+.dbar button{min-height:52px;flex:1;max-width:220px}
+.tc .art .fish{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(28px,40cqi,72px);text-shadow:0 3px 6px #0004}
+/* ---- めくる演出（SSR・UR） ---- */
+#arena{position:relative}
+.slot .fx-ring{position:absolute;left:50%;top:40%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;border:5px solid var(--gold);pointer-events:none;z-index:4;animation:ring .9s ease-out forwards}
+.slot .fx-ring.rb{border-color:transparent;background:conic-gradient(#ff5e7e,#ffd166,#06d6a0,#4cc9f0,#b388ff,#ff5e7e) border-box;-webkit-mask:radial-gradient(circle,#0000 56%,#000 58%);mask:radial-gradient(circle,#0000 56%,#000 58%)}
+@keyframes ring{0%{opacity:1;scale:.4}100%{opacity:0;scale:7}}
+.slot .fx-sweep{position:absolute;inset:0;border-radius:14px;overflow:hidden;pointer-events:none;z-index:4}
+.slot .fx-sweep::after{content:"";position:absolute;inset:-20% -70%;background:linear-gradient(105deg,#fff0 40%,#fffc 50%,#fff0 60%);translate:-100% 0;animation:sw .8s ease-out forwards}
+@keyframes sw{to{translate:100% 0}}
+.slot .fx-spark{position:absolute;left:50%;top:40%;width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);pointer-events:none;z-index:5;animation:spk var(--d) ease-out forwards}
+@keyframes spk{0%{translate:0 0;opacity:1}100%{translate:var(--x) var(--y);opacity:0;scale:.3}}
+.slot .fx-tag{position:absolute;left:50%;top:-6px;translate:-50% 0;z-index:6;font:400 18px/1 "Dela Gothic One";padding:6px 14px;border-radius:99px;white-space:nowrap;pointer-events:none;animation:tag 1.6s ease-out forwards}
+.slot .fx-tag.SSR{background:var(--gold);color:#3a2400;box-shadow:0 4px 0 #8a6310}
+.slot .fx-tag.UR{background:linear-gradient(90deg,#ff5e7e,#ffd166,#06d6a0,#4cc9f0,#b388ff);color:#fff;text-shadow:0 2px 0 #0006;box-shadow:0 4px 0 #0007}
+@keyframes tag{0%{opacity:0;scale:.5}15%{opacity:1;scale:1.12}25%{scale:1}80%{opacity:1}100%{opacity:0}}
+.slot .fl.charge{animation:shake .12s linear infinite}
+@keyframes shake{0%{translate:0 0}25%{translate:-3px 1px}50%{translate:2px -2px}75%{translate:-1px 2px}}
+#v-duel.urdark::before{content:"";position:fixed;inset:0;background:#05030acc;z-index:0;pointer-events:none;animation:dk .4s both}
+#v-duel.urdark #duelBoard{position:relative;z-index:1}
+@keyframes dk{from{opacity:0}}
+.urflash{position:fixed;inset:0;background:#fff;z-index:50;pointer-events:none;animation:fl .45s ease-out forwards}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
 /* ---- 勝ち負けをはっきり ---- */
 .stamp.lose{background:#2b3a4a;border-color:#8aa0b5;box-shadow:0 6px 0 #141d26,0 0 24px #0008;color:#cfe0f0}
 .res.big.me{color:var(--gold)}
@@ -356,6 +403,7 @@ main{position:relative;max-width:620px;margin:0 auto;padding:8px 16px 40px}
     </div>
     <h2 class="ht">思い出バトル</h2>
     <p class="hs">二人のスマホをつないで、集めたカードで勝負</p>
+    <div class="deckbox"><div><b>デッキ</b><span id="deckInfo"></span></div><button class="ghost" id="deckBtn">デッキを組む</button></div>
     <div class="seg" role="tablist" aria-label="つなぎ方">
       <button role="tab" id="tMk" aria-selected="true" aria-controls="pMk">部屋をつくる</button>
       <button role="tab" id="tJn" aria-selected="false" aria-controls="pJn">部屋に入る</button>
@@ -371,15 +419,22 @@ main{position:relative;max-width:620px;margin:0 auto;padding:8px 16px 40px}
       <button class="btn gold wide" id="joinBtn">部屋に入る</button>
     </div>
     <p class="st" id="netst" aria-live="polite"></p>
+    <button class="ghost wide" id="cpuBtn" style="margin-top:6px">コンピューターと練習</button>
+  </div>
+  <div id="deckEd" hidden>
+    <div class="dhead"><h2 class="ht">デッキを組む</h2><p class="hs">15枚を選んでね。URは1枚、SSRは2枚まで。ガチャで2枚以上引いたカードは、もう一度押すと2枚入る。試合ではここからランダムに5枚が手札になる</p>
+      <div class="dcount" id="dCount" aria-live="polite"></div></div>
+    <div class="dgrid" id="dGrid"></div>
+    <div class="dbar"><button class="ghost" id="dAuto">おまかせで組む</button><button class="btn" id="dDone">できた</button></div>
   </div>
   <div class="acc" id="guide">
     <details class="guide">
       <summary>あそびかた</summary>
       <ol class="rl">
-        <li>集めたカードから5枚が手札になる</li>
+        <li>組んだデッキ（15枚）から、ランダムに5枚が手札になる</li>
         <li>1枚ずつ伏せて出して、同時にめくる</li>
         <li>♥思い出度の多い方が勝ち。効果で逆転もある</li>
-        <li>1試合で使えるコストは4まで。強いカードはコストが高いので、どこで出すかが勝負</li>
+        <li>1試合で使えるコストは5まで。強いカードはコストが高いので、どこで出すかが勝負</li>
         <li>先に3勝した方の勝ち</li>
       </ol>
       <p class="hint2">対戦中は二人ともネットにつながっている必要があります。</p>
@@ -389,7 +444,7 @@ main{position:relative;max-width:620px;margin:0 auto;padding:8px 16px 40px}
       <div class="gw">
         <div class="gcard" id="gcard"></div>
         <ol class="gl">
-          <li><b>1</b><div><em>コスト</em><br><span>出すと減る。1試合で合計4まで</span></div></li>
+          <li><b>1</b><div><em>コスト</em><br><span>出すと減る。1試合で合計5まで</span></div></li>
           <li><b>2</b><div><em>カードの名前</em></div></li>
           <li><b>3</b><div><em>写真</em></div></li>
           <li><b>4</b><div><em>思い出度（ハートのゲージ）</em><br><span>勝負する数字。多い方が勝ち</span></div></li>
@@ -464,25 +519,44 @@ const SEASON='winter';              // winter（クリスマス）/ spring（桜
 const BG_MODE='season';             // 'season'＝季節の背景 / 'photo'＝Cloudinaryの写真を背景にする
 const BG_TAG='haikei';              // 背景の写真につく目印（いちばん新しい1枚が使われる）
 const PITY=100;                     // 何回目でSSRが確定するか
-const COST=4;                       // 1試合で使えるコスト
+const COST=5;                       // 1試合で使えるコスト
 // 効果の一覧（新しい効果はここに足す）。c=コスト、range=思い出度のめやす
 const FX={
  none:   {n:'なし',        c:0,range:[5,8],t:'効果なし'},
- plus:   {n:'ふんばり',    c:1,range:[4,6],t:'相手の思い出度が自分より高いときだけ、自分の思い出度+3'},
+ plus:   {n:'ふんばり',    c:1,range:[4,6],t:'負けたら、このカードが手札に戻ってくる（1回だけ）'},
  next:   {n:'余韻',        c:1,range:[4,6],t:'このカードを出した次の勝負で、そのとき出すカードの思い出度+3'},
  peek:   {n:'のぞき見',    c:1,range:[4,6],t:'次の勝負の前に、相手の手札を1枚見られる'},
  more:   {n:'おかわり',    c:1,range:[2,5],t:'自分のコレクションからもう1枚引いて、手札に加える'},
  cancel: {n:'既読スルー',  c:2,range:[3,5],t:'相手の効果を消す'},
- rev:    {n:'あまのじゃく',c:3,range:[1,4],t:'この勝負は数字が小さい方が勝ち'},
+ rev:    {n:'あまのじゃく',c:1,range:[2,6],t:'この勝負は数字が小さい方が勝ち'},
  dbl:    {n:'本命',        c:3,range:[4,6],t:'勝てば2勝分'},
- swap:   {n:'いれかえ',    c:3,range:[1,4],t:'おたがいの思い出度を入れ替える'},
- loop:   {n:'回遊',        c:3,range:[6,8],t:'勝ったら、このカードが手札に戻ってくる。2回目はコストなしで出せる（戻るのは1回だけ）'},
+ swap:   {n:'下剋上',      c:1,range:[4,6],t:'相手のほうがレア度が高いとき、自分の思い出度+3'},
+ guard:  {n:'お守り',      c:2,range:[5,7],t:'このカードで負けたら、使ったコストが戻ってくる'},
+ copy:   {n:'ものまね',    c:2,range:[1,9],t:'自分の思い出度が、相手のカードの思い出度と同じ数字になる'},
+ first:  {n:'先手必勝',    c:1,range:[3,6],t:'1戦目に出すと、思い出度+3'},
+ last:   {n:'大トリ',      c:1,range:[3,5],t:'5戦目に出すと、思い出度+4'},
+ tie:    {n:'引き分け勝ち',c:1,range:[4,6],t:'相手と同じ数字なら、自分の勝ち'},
+ stare:  {n:'にらめっこ',  c:0,range:[1,3],t:'相手の思い出度−2'},
+ tea:    {n:'ひと休み',    c:1,range:[2,5],t:'出すと、残りコストが1増える'},
+ luck:   {n:'運だめし',    c:1,range:[4,6],t:'めくると、思い出度が−3〜+3のどれかぶれる'},
+ pair:   {n:'片割れ',      c:0,range:[4,6],t:'もう片方の金〇がこの試合で先に出ていたら、思い出度+3'},
+ rin:    {n:'輪廻',        c:1,range:[3,5],t:'負けたら、相手が出したカードが自分の手札に来る'},
+ god:    {n:'神降臨',      c:0,range:[10,10],t:'相手の効果を消す。勝てば3勝分（その場で試合に勝つ）'},
+ loop:   {n:'群れ',        c:3,range:[5,7],t:'出すと、ほかの手札が全部、魚カード（コスト0）に変わる'},
 };
 // はじめから入っているカード（写真なし）。今は使っていない。id, レア度, 名前, 思い出度, 効果, 一言メモ, 色
 const BASE=[];
-// カードごとのコスト（1試合で合計4まで）。ここに無いカードは、効果ごとの決まったコストになる
-const COST_BY_NAME={'あの日の海':2,'夜景とふたり':3,'流し忘れ':0,'GIVE & GIVE':2,'ポーカーフェイス':1,'流し忘れ、ふたたび':0,'人間メガネ':1,'僕のアイコス':0,'ウインク未遂':1,'大阪の駐車場':0,'完全再現':1,'南国の夕暮れ':1,'考える人（3連写）':0,'ジンベエザメと泳いだ日':3,'恐縮です':0,'スーツの日':1,'どしたん話聞こか':1,'お忍び女優':1,'バイトおつかれ!!':1,'バッグかぶり弾き語り':2,'パンパンパン':0,'ケロリンの人':1,'たくあん主役':0,'中身はなーんだ':1,'喫茶店デート':0,'タピオカ':0,'ハートのラテ':1,'ふたりでナチョス':1};
-const costOf=c=>Number.isInteger(c.cost)?c.cost:(c.n in COST_BY_NAME?COST_BY_NAME[c.n]:fxOf(c.fx).c);
+// カードごとのコスト（1試合で合計5まで）。ここに無いカードは、効果ごとの決まったコストになる
+const COST_BY_NAME={'夜景とふたり':3,'ジンベエザメと泳いだ日':3,'あの日の海':2,'人間ツリー':2,'人間メガネ':1,'南国の夕暮れ':0,'バイトおつかれ!!':1,'考える人（3連写）':3,'中身はなーんだ':2,'ふたりでナチョス':2,'ケロリンの人':2,'バッグかぶり弾き語り':2,'ウインク未遂':1,'京都の路地裏':1,'GIVE & GIVE':1,'ポーカーフェイス':1,'スーツの日':1,'お忍び女優':1,'ハートのラテ':1,'左金〇':0,'右金〇':0,'えっ、それ全部？':0,'完全再現':0,'喫茶店デート':2,'大阪の駐車場':2,'流し忘れ':1,'どしたん話聞こか':1,'タピオカ':1,'流し忘れ、ふたたび':0,'僕のアイコス':0,'恐縮です':0,'たくあん主役':0,'うさ耳おやすみ':0,'パンパンパン':0,'ドアップ':0};
+// カードごとの思い出度の上書き（Cloudinaryの中身はそのまま）
+const P_BY_NAME={'夜景とふたり':7,'ジンベエザメと泳いだ日':7,'あの日の海':8,'人間ツリー':8,'人間メガネ':7,'南国の夕暮れ':6,'バイトおつかれ!!':5,'考える人（3連写）':10,'中身はなーんだ':10,'ふたりでナチョス':6,'ケロリンの人':6,'バッグかぶり弾き語り':4,'ウインク未遂':6,'京都の路地裏':6,'GIVE & GIVE':5,'ポーカーフェイス':5,'スーツの日':4,'お忍び女優':4,'ハートのラテ':5,'左金〇':5,'右金〇':4,'えっ、それ全部？':4,'完全再現':0,'喫茶店デート':7,'大阪の駐車場':6,'流し忘れ':5,'どしたん話聞こか':4,'タピオカ':4,'流し忘れ、ふたたび':3,'僕のアイコス':2,'恐縮です':2,'たくあん主役':3,'うさ耳おやすみ':3,'パンパンパン':4,'ドアップ':2};
+// 名前の変更（Cloudinaryの名前はそのまま、アプリの中で読みかえる）
+const RENAME={'雨の日のハート':'左金〇','あっかんべーハート':'右金〇','ふたりでハート':'お金〇神カイシャデアカンベーネキ'};
+// 進化：左と右を同じ試合で出すと、神が手札に来る（ガチャでは出ない）
+const EVO={L:'左金〇',R:'右金〇',G:'お金〇神カイシャデアカンベーネキ'};
+// 効果の上書き（Cloudinaryの中身はそのまま）
+const FX_BY_NAME={'夜景とふたり':'dbl','ジンベエザメと泳いだ日':'loop','あの日の海':'none','人間ツリー':'guard','人間メガネ':'peek','南国の夕暮れ':'plus','バイトおつかれ!!':'next','考える人（3連写）':'last','中身はなーんだ':'luck','ふたりでナチョス':'more','ケロリンの人':'tea','バッグかぶり弾き語り':'rev','ウインク未遂':'peek','京都の路地裏':'none','GIVE & GIVE':'swap','ポーカーフェイス':'tie','スーツの日':'first','お忍び女優':'next','ハートのラテ':'tea','左金〇':'pair','右金〇':'pair','えっ、それ全部？':'more','完全再現':'copy','喫茶店デート':'none','大阪の駐車場':'plus','流し忘れ':'last','どしたん話聞こか':'cancel','タピオカ':'luck','流し忘れ、ふたたび':'more','僕のアイコス':'next','恐縮です':'swap','たくあん主役':'first','うさ耳おやすみ':'tea','パンパンパン':'peek','ドアップ':'stare'};
+const costOf=c=>c.n in COST_BY_NAME?COST_BY_NAME[c.n]:Number.isInteger(c.cost)?c.cost:fxOf(c.fx).c;
 // ==========================================================================
 
 const $=id=>document.getElementById(id);
@@ -506,6 +580,9 @@ const SFX=(()=>{
     pull:()=>{noise(0,.38,.16,'bandpass',350,2600,.8);tone(300,.05,.3,'sine',.05,700)},
     pop:()=>{tone(520,0,.09,'triangle',.13,760);tone(780,.06,.1,'triangle',.08)},
     ssr:()=>{arp([784,988,1175,1568],.07,.25,'triangle',.12);tone(2093,.3,.6,'sine',.05);noise(.28,.5,.05,'highpass',6000)},
+    urcharge:()=>{const o=ctx.createOscillator(),a=ctx.createGain(),fl=ctx.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(110,T());o.frequency.exponentialRampToValueAtTime(880,T()+1.1);fl.type='lowpass';fl.frequency.setValueAtTime(400,T());fl.frequency.exponentialRampToValueAtTime(5000,T()+1.1);a.gain.setValueAtTime(.0001,T());a.gain.exponentialRampToValueAtTime(.14,T()+1);a.gain.exponentialRampToValueAtTime(.0001,T()+1.15);o.connect(fl).connect(a).connect(master);o.start();o.stop(T()+1.2);noise(0,1.1,.07,'bandpass',800,7000)},
+    ssrhit:()=>{arp([1047,1319,1568,2093],.085,.5,'triangle',.16);for(let i=0;i<10;i++)tone(2500+Math.random()*3000,.35+i*.06,.15,'sine',.05)},
+    urhit:()=>{tone(80,0,.7,'sine',.4,40);noise(0,.35,.3,'bandpass',300,120);[523,659,784,988,1319].forEach((f,i)=>tone(f,.05+i*.02,1.8,'sine',.1));[1568,2093,2637].forEach((f,i)=>tone(f,.4+i*.12,.6,'triangle',.1));for(let i=0;i<14;i++)tone(2500+Math.random()*3500,.5+i*.07,.15,'sine',.04)},
     ur:()=>{arp([523,659,784,1047,1319,1568],.065,.3,'triangle',.12);[523,659,784].forEach(f=>tone(f,.42,.9,'sine',.07));noise(.4,.8,.06,'highpass',6500)},
     rumble:()=>{noise(0,1.1,.22,'lowpass',180,420,.7);tone(55,0,1.1,'sawtooth',.06,130)},
     tick:i=>tone(1100+i*55,0,.035,'square',.035),
@@ -538,6 +615,7 @@ document.documentElement.dataset.season=SEASON;
 const KEY='omoide-gacha-v1';
 let S={pulls:0,coins:10,own:{},cloud:[],bg:'',checked:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+if(window.DEMO_STATE){const k=S.pulls;Object.assign(S,window.DEMO_STATE,S.pulls>0?{pulls:k}:{});S.cloud=window.DEMO_STATE.cloud;S.checked=1}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---- 背景 ---- */
@@ -550,11 +628,16 @@ const RARS=['N','R','SSR','UR'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const imgUrl=(r,w)=>`https://res.cloudinary.com/${CLOUD_NAME}/image/upload/c_fill,w_${w},h_${Math.round(w*1.1)},g_auto,q_auto,f_auto/v${r.version}/${r.public_id}.${r.format}`;
 const baseCards=BASE.map(a=>({id:a[0],r:a[1],n:a[2],p:a[3],fx:a[4],m:a[5],h:a[6]}));
-function pool(){return [...baseCards,...S.cloud].map(c=>({...c,c:costOf(c)}))}
+function allCards(){return [...baseCards,...S.cloud].map(c=>{const n=RENAME[c.n]||c.n;const x={...c,n,...(FX_BY_NAME[n]?{fx:FX_BY_NAME[n]}:{})};return {...x,c:costOf(x),...(n in P_BY_NAME?{p:P_BY_NAME[n]}:{})}})}
+function pool(){return allCards().filter(c=>c.n!==EVO.G)}
+function godCard(){const g=allCards().find(c=>c.n===EVO.G)||{};return {id:'god',r:'UR',n:EVO.G,p:10,c:0,fx:'god',m:g.m||'ふたりでひとつ',img:g.img||'',h:300}}
 const byId=id=>pool().find(c=>c.id===id);
 const HEART='<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg>';
 const hearts=(n,max=10,base=n)=>{let o='';for(let k=0;k<Math.max(max,n);k++)o+=HEART.replace('<svg','<svg class="'+(k<Math.min(base,n)?'on':k<n?'bon':'')+'"');return `<div class="hearts">${o}</div>`};
+const FISH_ART={"tuna": "<svg viewBox=\"0 0 100 80\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"wa\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7fd6e6\"/><stop offset=\".45\" stop-color=\"#2a9cc0\"/><stop offset=\"1\" stop-color=\"#0d4f7a\"/></linearGradient>\n<radialGradient id=\"sa\" cx=\".35\" cy=\"-.1\" r=\".9\"><stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\".55\"/><stop offset=\".5\" stop-color=\"#fff\" stop-opacity=\"0\"/></radialGradient>\n<filter id=\"ba\"><feGaussianBlur stdDeviation=\".6\"/></filter><filter id=\"bba\"><feGaussianBlur stdDeviation=\"1.6\"/></filter></defs>\n<rect width=\"100\" height=\"80\" fill=\"url(#wa)\"/><rect width=\"100\" height=\"80\" fill=\"url(#sa)\"/>\n<g opacity=\".22\" fill=\"#fff\" filter=\"url(#bba)\"><path d=\"M18 0 L28 0 L10 80 L2 80Z\"/><path d=\"M44 0 L50 0 L40 80 L33 80Z\"/><path d=\"M66 0 L74 0 L70 80 L60 80Z\"/></g>\n<path d=\"M0 72 Q25 66 50 71 T100 69 V80 H0Z\" fill=\"#e8d7a8\" opacity=\".55\" filter=\"url(#ba)\"/>\n<g fill=\"none\" stroke=\"#fff\" stroke-opacity=\".7\" stroke-width=\".5\"><circle cx=\"86\" cy=\"18\" r=\"1.6\"/><circle cx=\"90\" cy=\"10\" r=\"1\"/><circle cx=\"12\" cy=\"50\" r=\"1.2\"/><circle cx=\"8\" cy=\"42\" r=\".8\"/></g><g transform=\"translate(50 42) rotate(-6)\">\n<defs><linearGradient id=\"tb\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1f3a5c\"/><stop offset=\".45\" stop-color=\"#4f7fa8\"/><stop offset=\".55\" stop-color=\"#c9d7e2\"/><stop offset=\"1\" stop-color=\"#eef3f6\"/></linearGradient></defs>\n<path d=\"M-34 0 C-22 -13 10 -15 26 -6 L38 -14 L34 0 L38 14 L26 6 C10 15 -22 13 -34 0Z\" fill=\"url(#tb)\"/>\n<path d=\"M-4 -12 L4 -22 L10 -11Z\" fill=\"#2c4a6e\"/><path d=\"M-2 11 L6 19 L10 10Z\" fill=\"#9fb4c6\"/>\n<g fill=\"#f2c94c\"><path d=\"M14 -9 l2 -3 l1 3z\"/><path d=\"M18 -8 l2 -3 l1 3z\"/><path d=\"M22 -7 l2 -3 l1 3z\"/><path d=\"M14 9 l2 3 l1 -3z\"/><path d=\"M18 8 l2 3 l1 -3z\"/><path d=\"M22 7 l2 3 l1 -3z\"/></g>\n<path d=\"M-14 2 L4 6\" stroke=\"#f2c94c\" stroke-width=\"1\" opacity=\".7\"/>\n<circle cx=\"-25\" cy=\"-2\" r=\"2.6\" fill=\"#fff\"/><circle cx=\"-25.3\" cy=\"-2\" r=\"1.6\" fill=\"#111\"/><circle cx=\"-26\" cy=\"-2.6\" r=\".5\" fill=\"#fff\"/>\n<path d=\"M-20 -6 Q-18 0 -20 6\" stroke=\"#1b2f47\" stroke-width=\".8\" fill=\"none\"/></g></svg>", "fugu": "<svg viewBox=\"0 0 100 80\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"wb\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7fd6e6\"/><stop offset=\".45\" stop-color=\"#2a9cc0\"/><stop offset=\"1\" stop-color=\"#0d4f7a\"/></linearGradient>\n<radialGradient id=\"sb\" cx=\".35\" cy=\"-.1\" r=\".9\"><stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\".55\"/><stop offset=\".5\" stop-color=\"#fff\" stop-opacity=\"0\"/></radialGradient>\n<filter id=\"bb\"><feGaussianBlur stdDeviation=\".6\"/></filter><filter id=\"bbb\"><feGaussianBlur stdDeviation=\"1.6\"/></filter></defs>\n<rect width=\"100\" height=\"80\" fill=\"url(#wb)\"/><rect width=\"100\" height=\"80\" fill=\"url(#sb)\"/>\n<g opacity=\".22\" fill=\"#fff\" filter=\"url(#bbb)\"><path d=\"M18 0 L28 0 L10 80 L2 80Z\"/><path d=\"M44 0 L50 0 L40 80 L33 80Z\"/><path d=\"M66 0 L74 0 L70 80 L60 80Z\"/></g>\n<path d=\"M0 72 Q25 66 50 71 T100 69 V80 H0Z\" fill=\"#e8d7a8\" opacity=\".55\" filter=\"url(#bb)\"/>\n<g fill=\"none\" stroke=\"#fff\" stroke-opacity=\".7\" stroke-width=\".5\"><circle cx=\"86\" cy=\"18\" r=\"1.6\"/><circle cx=\"90\" cy=\"10\" r=\"1\"/><circle cx=\"12\" cy=\"50\" r=\"1.2\"/><circle cx=\"8\" cy=\"42\" r=\".8\"/></g><g transform=\"translate(50 40)\">\n<defs><radialGradient id=\"fg\" cx=\".4\" cy=\".35\" r=\".7\"><stop offset=\"0\" stop-color=\"#fff6d8\"/><stop offset=\".6\" stop-color=\"#e8c77a\"/><stop offset=\"1\" stop-color=\"#b08a3e\"/></radialGradient></defs>\n<g stroke=\"#8a6a2c\" stroke-width=\"1.1\" stroke-linecap=\"round\"><line x1=\"19.0\" y1=\"0.0\" x2=\"24.0\" y2=\"0.0\"/><line x1=\"15.4\" y1=\"11.2\" x2=\"19.4\" y2=\"14.1\"/><line x1=\"5.9\" y1=\"18.1\" x2=\"7.4\" y2=\"22.8\"/><line x1=\"-5.9\" y1=\"18.1\" x2=\"-7.4\" y2=\"22.8\"/><line x1=\"-15.4\" y1=\"11.2\" x2=\"-19.4\" y2=\"14.1\"/><line x1=\"-19.0\" y1=\"0.0\" x2=\"-24.0\" y2=\"0.0\"/><line x1=\"-15.4\" y1=\"-11.2\" x2=\"-19.4\" y2=\"-14.1\"/><line x1=\"-5.9\" y1=\"-18.1\" x2=\"-7.4\" y2=\"-22.8\"/><line x1=\"5.9\" y1=\"-18.1\" x2=\"7.4\" y2=\"-22.8\"/><line x1=\"15.4\" y1=\"-11.2\" x2=\"19.4\" y2=\"-14.1\"/><line x1=\"19.0\" y1=\"-0.0\" x2=\"24.0\" y2=\"-0.0\"/><line x1=\"15.4\" y1=\"11.2\" x2=\"19.4\" y2=\"14.1\"/><line x1=\"5.9\" y1=\"18.1\" x2=\"7.4\" y2=\"22.8\"/><line x1=\"-5.9\" y1=\"18.1\" x2=\"-7.4\" y2=\"22.8\"/><line x1=\"-15.4\" y1=\"11.2\" x2=\"-19.4\" y2=\"14.1\"/><line x1=\"-19.0\" y1=\"0.0\" x2=\"-24.0\" y2=\"0.0\"/><line x1=\"-15.4\" y1=\"-11.2\" x2=\"-19.4\" y2=\"-14.1\"/><line x1=\"-5.9\" y1=\"-18.1\" x2=\"-7.4\" y2=\"-22.8\"/><line x1=\"5.9\" y1=\"-18.1\" x2=\"7.4\" y2=\"-22.8\"/><line x1=\"15.4\" y1=\"-11.2\" x2=\"19.4\" y2=\"-14.1\"/></g>\n<circle r=\"20\" fill=\"url(#fg)\"/>\n<g fill=\"#5b4520\" opacity=\".55\"><circle cx=\"-6\" cy=\"-10\" r=\"1.6\"/><circle cx=\"4\" cy=\"-13\" r=\"1.4\"/><circle cx=\"10\" cy=\"-6\" r=\"1.6\"/><circle cx=\"-11\" cy=\"-3\" r=\"1.3\"/><circle cx=\"0\" cy=\"-5\" r=\"1.2\"/></g>\n<path d=\"M-14 6 Q0 18 14 6\" fill=\"#fff8e8\" opacity=\".8\"/>\n<path d=\"M19 -4 L28 -9 L27 9 L19 4Z\" fill=\"#d9b25e\"/>\n<circle cx=\"-9\" cy=\"-4\" r=\"4.2\" fill=\"#fff\"/><circle cx=\"-9.6\" cy=\"-3.6\" r=\"2.6\" fill=\"#111\"/><circle cx=\"-10.4\" cy=\"-4.6\" r=\".8\" fill=\"#fff\"/>\n<ellipse cx=\"-17\" cy=\"4\" rx=\"2.4\" ry=\"1.6\" fill=\"#a8473a\"/></g></svg>", "sardine": "<svg viewBox=\"0 0 100 80\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"wc\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7fd6e6\"/><stop offset=\".45\" stop-color=\"#2a9cc0\"/><stop offset=\"1\" stop-color=\"#0d4f7a\"/></linearGradient>\n<radialGradient id=\"sc\" cx=\".35\" cy=\"-.1\" r=\".9\"><stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\".55\"/><stop offset=\".5\" stop-color=\"#fff\" stop-opacity=\"0\"/></radialGradient>\n<filter id=\"bc\"><feGaussianBlur stdDeviation=\".6\"/></filter><filter id=\"bbc\"><feGaussianBlur stdDeviation=\"1.6\"/></filter></defs>\n<rect width=\"100\" height=\"80\" fill=\"url(#wc)\"/><rect width=\"100\" height=\"80\" fill=\"url(#sc)\"/>\n<g opacity=\".22\" fill=\"#fff\" filter=\"url(#bbc)\"><path d=\"M18 0 L28 0 L10 80 L2 80Z\"/><path d=\"M44 0 L50 0 L40 80 L33 80Z\"/><path d=\"M66 0 L74 0 L70 80 L60 80Z\"/></g>\n<path d=\"M0 72 Q25 66 50 71 T100 69 V80 H0Z\" fill=\"#e8d7a8\" opacity=\".55\" filter=\"url(#bc)\"/>\n<g fill=\"none\" stroke=\"#fff\" stroke-opacity=\".7\" stroke-width=\".5\"><circle cx=\"86\" cy=\"18\" r=\"1.6\"/><circle cx=\"90\" cy=\"10\" r=\"1\"/><circle cx=\"12\" cy=\"50\" r=\"1.2\"/><circle cx=\"8\" cy=\"42\" r=\".8\"/></g><defs><linearGradient id=\"sdn\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3d6f9a\"/><stop offset=\".45\" stop-color=\"#a9c4d8\"/><stop offset=\"1\" stop-color=\"#f2f6f8\"/></linearGradient></defs><g transform=\"translate(74.4 40.0) rotate(93.6) scale(0.75)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(70.0 42.6) rotate(100.6) scale(0.89)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(68.0 45.0) rotate(106.6) scale(0.88)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(69.5 49.2) rotate(121.7) scale(0.72)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(64.7 51.4) rotate(136.4) scale(0.99)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(58.1 51.4) rotate(170.0) scale(0.92)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(53.4 54.9) rotate(184.5) scale(0.84)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(47.6 50.7) rotate(181.9) scale(1.0)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(42.3 50.8) rotate(196.2) scale(0.74)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(32.0 53.9) rotate(216.6) scale(0.76)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(28.2 50.3) rotate(229.6) scale(0.83)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(31.9 45.1) rotate(235.2) scale(0.72)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(21.2 43.8) rotate(251.7) scale(0.85)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(21.7 40.0) rotate(265.2) scale(0.86)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(19.5 36.0) rotate(277.7) scale(0.94)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(25.1 33.0) rotate(306.7) scale(0.88)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(27.2 29.2) rotate(323.1) scale(0.8)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(37.9 30.7) rotate(331.5) scale(0.85)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(42.3 29.1) rotate(328.2) scale(0.87)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(46.4 24.4) rotate(354.8) scale(0.97)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(53.9 22.7) rotate(371.6) scale(0.81)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(60.1 25.8) rotate(379.7) scale(0.9)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(68.2 25.9) rotate(394.0) scale(1.03)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(72.0 29.6) rotate(413.3) scale(0.72)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(75.9 32.8) rotate(430.0) scale(1.05)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g><g transform=\"translate(73.1 37.0) rotate(440.2) scale(0.84)\"><path d=\"M-10 0 C-6 -3.4 4 -3.6 8 -1 L12 -4 L11 0 L12 4 L8 1 C4 3.6 -6 3.4 -10 0Z\" fill=\"url(#sdn)\"/><circle cx=\"-7\" cy=\"-.4\" r=\".9\" fill=\"#111\"/><path d=\"M-3 -1.6 L6 -1\" stroke=\"#2b4e72\" stroke-width=\".5\"/></g></svg>", "tako": "<svg viewBox=\"0 0 100 80\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"wd\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7fd6e6\"/><stop offset=\".45\" stop-color=\"#2a9cc0\"/><stop offset=\"1\" stop-color=\"#0d4f7a\"/></linearGradient>\n<radialGradient id=\"sd\" cx=\".35\" cy=\"-.1\" r=\".9\"><stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\".55\"/><stop offset=\".5\" stop-color=\"#fff\" stop-opacity=\"0\"/></radialGradient>\n<filter id=\"bd\"><feGaussianBlur stdDeviation=\".6\"/></filter><filter id=\"bbd\"><feGaussianBlur stdDeviation=\"1.6\"/></filter></defs>\n<rect width=\"100\" height=\"80\" fill=\"url(#wd)\"/><rect width=\"100\" height=\"80\" fill=\"url(#sd)\"/>\n<g opacity=\".22\" fill=\"#fff\" filter=\"url(#bbd)\"><path d=\"M18 0 L28 0 L10 80 L2 80Z\"/><path d=\"M44 0 L50 0 L40 80 L33 80Z\"/><path d=\"M66 0 L74 0 L70 80 L60 80Z\"/></g>\n<path d=\"M0 72 Q25 66 50 71 T100 69 V80 H0Z\" fill=\"#e8d7a8\" opacity=\".55\" filter=\"url(#bd)\"/>\n<g fill=\"none\" stroke=\"#fff\" stroke-opacity=\".7\" stroke-width=\".5\"><circle cx=\"86\" cy=\"18\" r=\"1.6\"/><circle cx=\"90\" cy=\"10\" r=\"1\"/><circle cx=\"12\" cy=\"50\" r=\"1.2\"/><circle cx=\"8\" cy=\"42\" r=\".8\"/></g><g transform=\"translate(50 38)\">\n<defs><radialGradient id=\"tk\" cx=\".4\" cy=\".3\" r=\".8\"><stop offset=\"0\" stop-color=\"#ff9a7a\"/><stop offset=\".7\" stop-color=\"#d8453a\"/><stop offset=\"1\" stop-color=\"#9c2a24\"/></radialGradient></defs>\n<g fill=\"none\" stroke=\"#c63c32\" stroke-width=\"5\" stroke-linecap=\"round\">\n<path d=\"M-10 10 Q-22 22 -30 18 Q-36 14 -32 10\"/><path d=\"M-5 12 Q-12 28 -20 30\"/><path d=\"M0 12 Q2 28 -4 34\"/><path d=\"M5 12 Q12 28 20 30\"/><path d=\"M10 10 Q22 22 30 18 Q36 14 32 10\"/></g>\n<g fill=\"#ffd2c2\"><circle cx=\"-24\" cy=\"21\" r=\"1\"/><circle cx=\"-14\" cy=\"26\" r=\"1\"/><circle cx=\"0\" cy=\"27\" r=\"1\"/><circle cx=\"14\" cy=\"26\" r=\"1\"/><circle cx=\"24\" cy=\"21\" r=\"1\"/></g>\n<ellipse cx=\"0\" cy=\"-4\" rx=\"15\" ry=\"17\" fill=\"url(#tk)\"/>\n<circle cx=\"-6\" cy=\"4\" r=\"3.4\" fill=\"#fff\"/><circle cx=\"6\" cy=\"4\" r=\"3.4\" fill=\"#fff\"/><circle cx=\"-5.6\" cy=\"4.4\" r=\"2\" fill=\"#111\"/><circle cx=\"6.4\" cy=\"4.4\" r=\"2\" fill=\"#111\"/>\n<ellipse cx=\"0\" cy=\"11\" rx=\"2.6\" ry=\"2\" fill=\"#9c2a24\"/><ellipse cx=\"-5\" cy=\"-12\" rx=\"4\" ry=\"2.5\" fill=\"#fff\" opacity=\".3\"/></g></svg>", "nirvana": "<svg viewBox=\"0 0 100 80\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"we\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7fd6e6\"/><stop offset=\".45\" stop-color=\"#2a9cc0\"/><stop offset=\"1\" stop-color=\"#0d4f7a\"/></linearGradient>\n<radialGradient id=\"se\" cx=\".35\" cy=\"-.1\" r=\".9\"><stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\".55\"/><stop offset=\".5\" stop-color=\"#fff\" stop-opacity=\"0\"/></radialGradient>\n<filter id=\"be\"><feGaussianBlur stdDeviation=\".6\"/></filter><filter id=\"bbe\"><feGaussianBlur stdDeviation=\"1.6\"/></filter></defs>\n<rect width=\"100\" height=\"80\" fill=\"url(#we)\"/><rect width=\"100\" height=\"80\" fill=\"url(#se)\"/>\n<g opacity=\".22\" fill=\"#fff\" filter=\"url(#bbe)\"><path d=\"M18 0 L28 0 L10 80 L2 80Z\"/><path d=\"M44 0 L50 0 L40 80 L33 80Z\"/><path d=\"M66 0 L74 0 L70 80 L60 80Z\"/></g>\n<path d=\"M0 72 Q25 66 50 71 T100 69 V80 H0Z\" fill=\"#e8d7a8\" opacity=\".55\" filter=\"url(#be)\"/>\n<g fill=\"none\" stroke=\"#fff\" stroke-opacity=\".7\" stroke-width=\".5\"><circle cx=\"86\" cy=\"18\" r=\"1.6\"/><circle cx=\"90\" cy=\"10\" r=\"1\"/><circle cx=\"12\" cy=\"50\" r=\"1.2\"/><circle cx=\"8\" cy=\"42\" r=\".8\"/></g><rect width=\"100\" height=\"22\" fill=\"#9fe1ec\" opacity=\".35\"/>\n<path d=\"M0 22 Q12 19 25 22 T50 22 T75 22 T100 22\" stroke=\"#e8fbff\" stroke-width=\"1\" fill=\"none\" opacity=\".9\"/>\n<g transform=\"translate(50 18)\">\n<ellipse cx=\"0\" cy=\"4\" rx=\"22\" ry=\"4.5\" fill=\"#3f8f5a\"/><ellipse cx=\"0\" cy=\"3.4\" rx=\"20\" ry=\"3.4\" fill=\"#5cb072\"/><path d=\"M0 4 L6 1\" stroke=\"#2f6e45\" stroke-width=\".6\"/>\n<g><path d=\"M0 2 C-3 -4 -2 -10 0 -14 C2 -10 3 -4 0 2Z\" fill=\"#ffd6e4\"/>\n<path d=\"M-1 2 C-8 -2 -10 -8 -9 -12 C-5 -9 -2 -5 -1 2Z\" fill=\"#ffc2d6\"/><path d=\"M1 2 C8 -2 10 -8 9 -12 C5 -9 2 -5 1 2Z\" fill=\"#ffc2d6\"/>\n<path d=\"M-1 3 C-10 2 -14 -3 -15 -6 C-10 -5 -5 -2 -1 3Z\" fill=\"#ffb0c8\"/><path d=\"M1 3 C10 2 14 -3 15 -6 C10 -5 5 -2 1 3Z\" fill=\"#ffb0c8\"/>\n<circle cx=\"0\" cy=\"-1\" r=\"2\" fill=\"#ffe27a\"/></g></g>\n<g opacity=\".9\"><path d=\"M50 52 m-26 0 a26 9 0 1 0 52 0 a26 9 0 1 0 -52 0\" fill=\"none\" stroke=\"#e8fbff\" stroke-width=\".6\" stroke-dasharray=\"2 3\" opacity=\".7\"/></g>\n<g transform=\"translate(73 50) rotate(-18)\">\n<path d=\"M-9 0 C-5 -5 5 -5 8 -1 L13 -5 L12 0 L13 5 L8 1 C5 5 -5 5 -9 0Z\" fill=\"#f08a4b\"/><path d=\"M-2 -4 L2 -8 L5 -3Z\" fill=\"#f4b183\"/>\n<path d=\"M-3 -4 Q-1 0 -3 4\" stroke=\"#fff\" stroke-width=\"1.2\" fill=\"none\" opacity=\".85\"/><circle cx=\"-6\" cy=\"-.5\" r=\"1.2\" fill=\"#111\"/></g>\n<g fill=\"#fff\" opacity=\".7\"><circle cx=\"64\" cy=\"40\" r=\".9\"/><circle cx=\"62\" cy=\"35\" r=\".6\"/><circle cx=\"60\" cy=\"31\" r=\".5\"/></g></svg>"};
 function art(c){
+  if(c.fa&&FISH_ART[c.fa])return FISH_ART[c.fa];
+  if(c.e)return `<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc8e8"/><stop offset="1" stop-color="#1d5f9e"/></linearGradient></defs><rect width="100" height="80" fill="url(#sea)"/><circle cx="18" cy="62" r="3" fill="#fff6"/><circle cx="80" cy="20" r="4" fill="#fff5"/><circle cx="86" cy="34" r="2" fill="#fff5"/></svg><span class="fish">${c.e}</span>`;
   if(c.img)return `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async">`;
   const h=+c.h||0;
   return `<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><rect width="100" height="80" fill="hsl(${h} 25% 78%)"/><circle cx="50" cy="40" r="22" fill="hsl(${h} 30% 66%)"/></svg><span style="color:#333;text-shadow:none">${esc(String(c.n).slice(0,4))}</span>`;
@@ -564,6 +647,7 @@ const inner=c=>`<div class="hd"><span class="cst" title="コスト">${c.c}</span
 const card=c=>`<div class="tc ${esc(c.r)}">${inner(c)}</div>`;
 
 /* ---- 共通のお知らせ画面 ---- */
+function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 function modal(t,body,btns){
   $('coverT').textContent=t;$('cover').querySelector('p').innerHTML=body;
   $('coverBtns').innerHTML='';
@@ -717,20 +801,88 @@ function join(){
   setTimeout(()=>{if(net===myNet&&!D)netst('つながりにくいみたい。番号を確かめて、もう一度入れてみてね')},25000);
 }
 $('mkRoom').onclick=host;$('joinBtn').onclick=join;
+/* ---- コンピューターと練習（ひとりで遊べる） ---- */
+function cpuDeck(){const out=[],m={};for(const c of shuf(pool())){if(DECK_LIM[c.r]!=null&&(m[c.r]||0)>=DECK_LIM[c.r])continue;m[c.r]=(m[c.r]||0)+1;out.push(slim(c));if(out.length>=18)break}return out}
+function cpuPick(){
+  const P=D.p[1],O=D.p[0],RK={N:0,R:1,SSR:2,UR:3},R=6-D.round;
+  const ok=P.hand.map((c,i)=>[c,i]).filter(([c])=>c.c<=P.cost);if(!ok.length)return -1;
+  const cs=pool().filter(x=>x.c<=O.cost);
+  const us=ok.map(([c])=>{let win=0;for(const o of cs){let va=c.p+P.bonus,vb=o.p+O.bonus;if(c.fx==='copy')va=o.p+P.bonus;if(o.fx==='copy')vb=c.p+O.bonus;if(c.fx==='swap'&&RK[o.r]>RK[c.r])va+=3;const rv=(c.fx==='rev')!==(o.fx==='rev');win+=va===vb?.5:((va>vb)!==rv?1:0)}
+    let u=win/Math.max(1,cs.length)*8;if(c.fx==='dbl'||c.fx==='god')u*=1.6;if(c.fx==='plus'||c.fx==='guard'||c.fx==='rin')u+=1;if(c.fx==='next'&&R>1)u+=1.5;if(c.fx==='loop'&&R>1)u+=2;return u-.8*c.c*(R-1)/R*2});
+  const mx=Math.max(...us),ws=us.map(u=>Math.exp((u-mx)/.5));let r=Math.random()*ws.reduce((a,b)=>a+b);
+  for(let k=0;k<ok.length;k++){r-=ws[k];if(r<=0)return ok[k][1]}return ok[ok.length-1][1];
+}
+function mkCpu(){
+  const o={cpu:true,rest:[],
+    send(d){
+      if(d.t==='hand')setTimeout(()=>{const dk=shuf(cpuDeck());o.rest=dk.slice(5);onMsg({t:'hand',g:d.g,hand:dk.slice(0,5)})},250);
+    },close(){}};
+  return o;
+}
+window.__og={get D(){return D},get pool(){return pool},get slim(){return slim},get pickUI(){return pickUI}};
+$('cpuBtn').onclick=()=>{sfx('tap');net&&net.close();net=mkCpu();netst('コンピューターと練習します');setTimeout(connected,300)};
+/* ---- デッキを組む画面 ---- */
+let dSel=null;
+function deckInfo(){
+  const ids=deckIds(),m=rarCount(ids),el=$('deckInfo');if(!el)return;
+  if(!owned().length){el.textContent='まだカードがないので、おまかせになります';return}
+  el.textContent=deckOk(ids)?`${ids.length}枚（UR ${m.UR||0}・SSR ${m.SSR||0}）`:'まだ組んでいないので、おまかせになります';
+}
+function dRender(){
+  const m=rarCount(dSel),n=dSel.length,need=needN();
+  const cls=ok=>ok?'ok':'ng';
+  $('dCount').innerHTML=`<span class="${cls(n>=need&&n<=DECK_MAX)}">${n} / ${DECK_MAX}枚</span><span class="${cls((m.UR||0)<=1)}">UR ${m.UR||0}/1</span><span class="${cls((m.SSR||0)<=2)}">SSR ${m.SSR||0}/2</span>`+(owned().length<DECK_MIN?`<span>足りない分はN・Rで埋まるよ</span>`:'');
+  $('dDone').disabled=!deckOk(dSel);
+}
+function deckEd(open){
+  $('deckEd').hidden=!open;$('duelStart').hidden=open;$('guide').hidden=open;
+  if(!open){deckInfo();return}
+  dSel=deckIds();if(!deckOk(dSel))dSel=autoDeck();
+  const order={UR:0,SSR:1,R:2,N:3};
+  const list=owned().sort((a,b)=>order[a.r]-order[b.r]||b.p-a.p);
+  const nOf=id=>dSel.filter(x=>x===id).length;
+  $('dGrid').innerHTML=list.map(c=>`<button aria-pressed="${nOf(c.id)>0}" data-n="${nOf(c.id)}" data-id="${esc(c.id)}" aria-label="${esc(c.n)}、${c.r}、思い出度${c.p}、コスト${c.c}${maxCopies(c)>1?'、2枚まで入れられる':''}">${card(c)}${maxCopies(c)>1?'<span class="dup">2枚まで</span>':''}</button>`).join('');
+  $('dGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.id,c=pool().find(x=>x.id===id),n=dSel.filter(x=>x===id).length;
+    const clear=()=>{dSel=dSel.filter(x=>x!==id);b.dataset.n='0';b.setAttribute('aria-pressed','false');sfx('tap');dRender()};
+    if(n>=maxCopies(c)||n>=1&&(dSel.length>=DECK_MAX||(DECK_LIM[c.r]!=null&&(rarCount(dSel)[c.r]||0)>=DECK_LIM[c.r]))){if(n){clear();return}}
+    {const m=rarCount(dSel);
+      if(DECK_LIM[c.r]!=null&&(m[c.r]||0)>=DECK_LIM[c.r]){toast(`${c.r}は${DECK_LIM[c.r]}枚までだよ`);sfx('draw');return}
+      if(dSel.length>=DECK_MAX){toast(`デッキは${DECK_MAX}枚までだよ`);sfx('draw');return}
+      dSel.push(id)}
+    b.dataset.n=String(n+1);b.setAttribute('aria-pressed','true');sfx('tap');dRender()});
+  dRender();scrollTo({top:0});
+}
+$('deckBtn').onclick=()=>{sfx('tap');deckEd(true)};
+$('dAuto').onclick=()=>{dSel=autoDeck();$('dGrid').querySelectorAll('button').forEach(b=>{const n=dSel.filter(x=>x===b.dataset.id).length;b.dataset.n=String(n);b.setAttribute('aria-pressed',String(n>0))});sfx('pop');dRender()};
+$('dDone').onclick=()=>{S.deck=[...dSel];save();sfx('chime');deckEd(false);toast('デッキを保存しました')};
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join()});
 
 /* ---- 対戦：ゲーム ---- */
 let D=null,G=0,opG=-1,myHand=null,opHand=null,sel=null;
 const send=d=>net&&net.send(d);
+// ---- デッキ：15枚、URは1枚・SSRは2枚まで。試合ではそこからランダムに5枚 ----
+const DECK_MIN=15,DECK_MAX=15,DECK_LIM={UR:1,SSR:2};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const owned=()=>pool().filter(c=>S.own[c.id]);
+const rarCount=ids=>{const m={};ids.forEach(id=>{const c=pool().find(x=>x.id===id);if(c)m[c.r]=(m[c.r]||0)+1});return m};
+// 同じカードは2枚まで（ガチャで2枚以上引いたカードだけ）。左金〇・右金〇は1枚ずつ
+const maxCopies=c=>(c.n===EVO.L||c.n===EVO.R)?1:Math.min(2,S.own[c.id]||0);
+const deckIds=()=>{const cnt={},out=[];for(const id of (Array.isArray(S.deck)?S.deck:[])){const c=pool().find(x=>x.id===id);if(!c||!S.own[id])continue;cnt[id]=(cnt[id]||0)+1;if(cnt[id]<=maxCopies(c))out.push(id)}return out};
+const needN=()=>Math.min(DECK_MIN,owned().length);
+const deckOk=ids=>{const m=rarCount(ids);return ids.length>=needN()&&ids.length<=DECK_MAX&&(m.UR||0)<=DECK_LIM.UR&&(m.SSR||0)<=DECK_LIM.SSR};
+function autoDeck(){const out=[],m={};for(const c of shuf(owned())){if(DECK_LIM[c.r]!=null&&(m[c.r]||0)>=DECK_LIM[c.r])continue;m[c.r]=(m[c.r]||0)+1;out.push(c.id);if(out.length>=DECK_MAX)break}return out}
+let myRest=[];
 function deck(){
-  const mine=pool().filter(c=>S.own[c.id]);
-  let src=[...mine].sort(()=>Math.random()-.5).slice(0,5);
-  if(src.length<5){const all=pool().filter(c=>!src.some(s=>s.id===c.id)),nr=all.filter(c=>c.r==='N'||c.r==='R');const fill=(nr.length>=5-src.length?nr:all).sort(()=>Math.random()-.5);src=src.concat(fill.slice(0,5-src.length))}
-  return src.map(slim);
+  let ids=deckIds();if(!deckOk(ids))ids=autoDeck();
+  const seenId={};let cards=ids.map(id=>{const c=pool().find(x=>x.id===id);seenId[id]=(seenId[id]||0)+1;return seenId[id]>1?{...c,id:c.id+'#'+seenId[id]}:c});
+  // コレクションが15枚より少ないときは、NとRで埋める
+  if(cards.length<DECK_MIN){const fill=shuf(pool().filter(c=>(c.r==='N'||c.r==='R')&&!ids.includes(c.id)));cards=cards.concat(fill.slice(0,DECK_MIN-cards.length))}
+  cards=shuf(cards).map(slim);myRest=cards.slice(5);return cards.slice(0,5);
 }
 const slim=c=>({id:c.id,r:c.r,n:c.n,p:c.p,fx:c.fx,m:c.m,img:c.img||'',h:c.h||0,c:costOf(c)});
 // おかわり用：手札に入っていない自分のカード
-function restCards(hand){const ids=new Set(hand.map(c=>c.id));return pool().filter(c=>S.own[c.id]&&!ids.has(c.id)).sort(()=>Math.random()-.5).map(slim)}
+function restCards(){return myRest.map(c=>({...c}))}
 function connected(){netst('つながりました！');sfx('dingdong');G=1;myHand=deck();send({t:'hand',g:G,hand:myHand});maybeStart()}
 function lost(){if(D&&!D.over){modal('接続が切れました','対戦相手との通信が切れました。<br>もう一度部屋をつくってつなぎ直してね。',[{l:'OK',f:quit}])}else netst('接続が切れました')}
 function onMsg(m){
@@ -743,7 +895,7 @@ const sanitize=h=>(Array.isArray(h)?h:[]).slice(0,5).map(c=>({id:String(c.id),r:
 function maybeStart(){
   if(!myHand||!opHand||opG!==G)return;
   const pl=(n,h)=>({n,hand:h.map(c=>({...c})),cost:COST,w:0,bonus:0,mult:1,peek:null,pick:null});
-  D={p:[pl('あなた',myHand),pl('対戦相手',opHand)],round:1,myPicks:{},opPicks:{},over:false,phase:'pick',rest:restCards(myHand)};
+  D={p:[pl('あなた',myHand),pl('対戦相手',opHand)],round:1,myPicks:{},opPicks:{},over:false,phase:'pick',rest:restCards()};
   myHand=null;opHand=null;
   $('vict').classList.remove('on');$('cover').classList.remove('on');
   $('duelStart').hidden=true;$('guide').hidden=true;$('duelBoard').hidden=false;
@@ -757,6 +909,7 @@ function score(){
   markOp();
 }
 function pickUI(){
+  if(net&&net.cpu){const rd=D.round;setTimeout(()=>{if(D&&!D.over&&D.round===rd&&D.opPicks[rd]===undefined)onMsg({t:'pick',round:rd,i:cpuPick()})},900+Math.random()*1400)}
   D.phase='pick';const p=D.p[0];sel=null;
   $('pick').hidden=false;$('show').hidden=true;$('waitBox').hidden=true;score();
   $('turn').textContent=`第${D.round}戦：1枚選んで伏せて出す`;
@@ -787,57 +940,126 @@ function tryReveal(){
 // 勝負の計算（どちらの端末でも同じ結果になるよう左右対称にしてある）
 function resolve(){
   const [A,B]=D.p,a=A.pick,b=B.pick;let fa=a.fx,fb=b.fx;const notes=[];
+  const ga=fa==='god',gb=fb==='god';
+  if(ga&&gb){fa=fb='none';notes.push('神どうしがぶつかった')}
+  else if(ga){if(fb!=='none')notes.push(`神降臨で${B.n}の効果が消えた`);fb='none'}
+  else if(gb){if(fa!=='none')notes.push(`神降臨で${A.n}の効果が消えた`);fa='none'}
   if(fa==='cancel'&&fb==='cancel'){fa=fb='none';notes.push('既読スルーどうしで打ち消し合った')}
   else if(fa==='cancel'){if(fb!=='none')notes.push(`${A.n}の既読スルーで${B.n}の効果が消えた`);fb='none'}
   else if(fb==='cancel'){if(fa!=='none')notes.push(`${B.n}の既読スルーで${A.n}の効果が消えた`);fa='none'}
-  let va=a.p+A.bonus,vb=b.p+B.bonus;
+  // ものまね：自分の♥が、相手のカードの♥と同じ数字になる
+  let pa=a.p,pb=b.p;
+  if(fa==='copy'&&fb==='copy'){fa=fb='none';notes.push('ものまねどうしで、どちらも元のまま')}
+  else if(fa==='copy'){pa=pb;notes.push(`${A.n}のものまね：♥${pb}になった`)}
+  else if(fb==='copy'){pb=pa;notes.push(`${B.n}のものまね：♥${pa}になった`)}
+  let va=pa+A.bonus,vb=pb+B.bonus;
   if(A.bonus)notes.push(`${A.n}は余韻で♥${va}`);if(B.bonus)notes.push(`${B.n}は余韻で♥${vb}`);
   A.bonus=B.bonus=0;
-  if((fa==='swap')!==(fb==='swap')){[va,vb]=[vb,va];notes.push('いれかえ発動：思い出度が入れ替わった')}
-  const pa=fa==='plus'&&vb>va,pb=fb==='plus'&&va>vb;
-  if(pa){va+=3;notes.push(`${A.n}のふんばり：♥+3`)}if(pb){vb+=3;notes.push(`${B.n}のふんばり：♥+3`)}
-  const rev=(fa==='rev')!==(fb==='rev');if(rev)notes.push('あまのじゃく発動：小さい方が勝ち');
-  const w=va===vb?-1:((va>vb)!==rev?0:1);
-  let pts=1;if(w===0&&fa==='dbl')pts=2;if(w===1&&fb==='dbl')pts=2;
+  // 先手必勝・大トリ・にらめっこ・運だめし
+  if(fa==='first'&&D.round===1){va+=3;notes.push(`${A.n}の先手必勝：♥+3`)}if(fb==='first'&&D.round===1){vb+=3;notes.push(`${B.n}の先手必勝：♥+3`)}
+  if(fa==='last'&&D.round===5){va+=4;notes.push(`${A.n}の大トリ：♥+4`)}if(fb==='last'&&D.round===5){vb+=4;notes.push(`${B.n}の大トリ：♥+4`)}
+  const luck=c=>{let x=0;for(const ch of c.id+'|'+D.round)x=(x*31+ch.charCodeAt(0))>>>0;return x%7-3};
+  if(fa==='luck'){const d=luck(a);va=Math.max(0,va+d);notes.push(`${A.n}の運だめし：${d>=0?'+':''}${d}`)}if(fb==='luck'){const d=luck(b);vb=Math.max(0,vb+d);notes.push(`${B.n}の運だめし：${d>=0?'+':''}${d}`)}
+  if(fa==='stare'){vb=Math.max(0,vb-2);notes.push(`${A.n}のにらめっこ：相手の♥−2`)}if(fb==='stare'){va=Math.max(0,va-2);notes.push(`${B.n}のにらめっこ：相手の♥−2`)}
+  // 片割れ：もう片方の金〇が先に出ていたら♥+3
+  const mate=n=>n===EVO.L?EVO.R:EVO.L;
+  if(fa==='pair'&&(A.pl||[]).includes(mate(a.n))){va+=3;notes.push(`${A.n}の片割れ：♥+3`)}
+  if(fb==='pair'&&(B.pl||[]).includes(mate(b.n))){vb+=3;notes.push(`${B.n}の片割れ：♥+3`)}
+  // 下剋上：相手のほうがレア度が高いとき♥+3
+  const RK={N:0,R:1,SSR:2,UR:3};
+  if(fa==='swap'&&RK[b.r]>RK[a.r]){va+=3;notes.push(`${A.n}の下剋上：♥+3`)}
+  if(fb==='swap'&&RK[a.r]>RK[b.r]){vb+=3;notes.push(`${B.n}の下剋上：♥+3`)}
+  const rev=(fa==='rev')!==(fb==='rev');if(rev)notes.push('あまのじゃく発動：小さい方が勝ち');else if(fa==='rev')notes.push('あまのじゃくどうしで打ち消し合った');
+  let w=va===vb?-1:((va>vb)!==rev?0:1);
+  if(w<0&&(fa==='tie')!==(fb==='tie')){w=fa==='tie'?0:1;notes.push('引き分け勝ち！')}
+  let pts=1;if(w===0&&fa==='dbl')pts=2;if(w===1&&fb==='dbl')pts=2;if(w===0&&ga&&!gb)pts=3;if(w===1&&gb&&!ga)pts=3;
   if(w>=0)D.p[w].w+=pts;
   if(fa==='next')A.bonus=3;if(fb==='next')B.bonus=3;
-  // 回遊：勝ったら手札に戻る（2回目はコスト0・効果なし）
-  const back=(P,c)=>{P.hand.push({...c,id:c.id+'~',fx:'none',c:0,m:'回遊で戻ってきた'});notes.push(`回遊：「${c.n}」が${P.n}の手札に戻ってきた`)};
-  if(fa==='loop'&&w===0)back(A,a);if(fb==='loop'&&w===1)back(B,b);
+  if(fa==='tea'){A.cost=Math.min(COST,A.cost+1);notes.push(`${A.n}のひと休み：コスト+1`)}if(fb==='tea'){B.cost=Math.min(COST,B.cost+1);notes.push(`${B.n}のひと休み：コスト+1`)}
+  // ふんばり：負けたら手札に戻る（1回だけ）
+  const up=(P,c)=>{P.hand.push({...c,id:c.id+'^',fx:'none',m:'ふんばって戻ってきた'});notes.push(`ふんばり：「${c.n}」が${P.n}の手札に戻ってきた`)};
+  if(fa==='plus'&&w===1&&!a.id.endsWith('^'))up(A,a);if(fb==='plus'&&w===0&&!b.id.endsWith('^'))up(B,b);
+  // お守り：負けたら使ったコストが戻る
+  if(fa==='guard'&&w===1&&a.c){A.cost=Math.min(COST,A.cost+a.c);notes.push(`${A.n}のお守り：コスト${a.c}が戻ってきた`)}
+  if(fb==='guard'&&w===0&&b.c){B.cost=Math.min(COST,B.cost+b.c);notes.push(`${B.n}のお守り：コスト${b.c}が戻ってきた`)}
+  // 回遊
+  loopFx(A,a,fa,w===0,notes);loopFx(B,b,fb,w===1,notes);
+  // 輪廻：負けたら、相手が出したカードが手札に来る
+  if(fa==='rin'&&w===1&&b.id!=='pass'&&b.fx!=='god'){A.hand.push({...b,id:b.id+'@'+D.round,m:'輪廻でやってきた'});notes.push(`輪廻：「${b.n}」が${A.n}の手札に来た`)}
+  if(fb==='rin'&&w===0&&a.id!=='pass'&&a.fx!=='god'){B.hand.push({...a,id:a.id+'@'+D.round,m:'輪廻でやってきた'});notes.push(`輪廻：「${a.n}」が${B.n}の手札に来た`)}
+  // 進化：左金〇と右金〇を同じ試合で出したら、神が手札に来る
+  [[A,a],[B,b]].forEach(([P,c])=>{(P.pl=P.pl||[]).push(c.n);if(!P.evo&&P.pl.includes(EVO.L)&&P.pl.includes(EVO.R)){P.evo=1;P.hand.push(godCard());notes.push(`進化！「${EVO.G}」が${P.n}の手札に来た`)}});
   if(fa==='peek')notes.push(`${A.n}ののぞき見：次の勝負で対戦相手の手札が1枚見える`);if(fb==='peek')notes.push(`${B.n}ののぞき見：次の勝負で手札を1枚見られる`);
   A.peek=fa==='peek'&&B.hand.length?B.hand[D.round%B.hand.length]:null;
   B.peek=fb==='peek'&&A.hand.length?A.hand[D.round%A.hand.length]:null;
   return {va,vb,w,pts,notes,fa,fb};
+}
+// 回遊のやり方（LOOP_MODEで切り替え）
+var LOOP_MODE='fish';
+const FISH=[
+ {n:'マグロ',p:6,fx:'none',m:'まっすぐ泳ぐ',e:'🐟',fa:'tuna'},
+ {n:'フグ',p:2,fx:'rev',m:'ふくらむと強い',e:'🐡',fa:'fugu'},
+ {n:'イワシ',p:3,fx:'next',m:'群れでぐるぐる',e:'🐟',fa:'sardine'},
+ {n:'タコ',p:0,fx:'copy',m:'なんにでも化ける',e:'🐙',fa:'tako'},
+ {n:'ニルヴァーナ',p:4,fx:'rin',m:'めぐりめぐる',e:'🐠',fa:'nirvana'},
+];
+function loopFx(P,c,f,won,notes){
+  if(f!=='loop'||c.id.endsWith('~'))return;
+  const back=(extra,m)=>{P.hand.push({...c,id:c.id+'~',fx:'none',c:0,p:c.p+extra,m});notes.push(`回遊：「${c.n}」が${P.n}の手札に戻ってきた`)};
+  if(LOOP_MODE==='win'&&won)back(0,'回遊で戻ってきた');
+  else if(LOOP_MODE==='any')back(0,'回遊で戻ってきた');
+  else if(LOOP_MODE==='boost'&&won)back(2,'回遊でパワーアップして戻ってきた');
+  else if(LOOP_MODE==='school'&&won){P.hand.forEach(h=>h.p+=1);notes.push(`回遊：${P.n}の手札が全部♥+1`)}
+  else if(LOOP_MODE==='fish'&&P.hand.length){
+    // 群れ：手札のカードが全部、魚カードに変わる（どちらの画面でも同じ魚になるように、idから決める）
+    P.hand=P.hand.map((h,k)=>{let x=0;for(const ch of h.id+D.round)x=(x*31+ch.charCodeAt(0))>>>0;const F=FISH[x%FISH.length];return {...F,id:h.id+'*',c:0,r:'N',m:F.m}});
+    notes.push(`回遊：${P.n}の手札が魚の群れになった`)}
 }
 function confetti(host,n=40){
   const cols=['#d8202f','#f2c14e','#06d6a0','#4cc9f0','#ff8fab','#fff'];
   let h='';for(let i=0;i<n;i++){h+=`<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--d:${(Math.random()*.8+1.2).toFixed(2)}s;--dl:${(Math.random()*.4).toFixed(2)}s;--x:${Math.round(Math.random()*120-60)}px;--rr:${Math.round(Math.random()*720-360)}deg"></i>`}
   const c=document.createElement('div');c.className='conf';c.innerHTML=h;host.appendChild(c);setTimeout(()=>c.remove(),2600);
 }
+// SSR・URをめくったときの演出
+function rareFx(picks){
+  const RK={N:0,R:1,SSR:2,UR:3};let any=0;
+  picks.forEach((c,i)=>{const r=RK[c.r]||0;if(r<2)return;any=Math.max(any,r);const sl=$('sl'+i);if(!sl)return;
+    const ur=r===3,cols=ur?['#ff5e7e','#ffd166','#06d6a0','#4cc9f0','#b388ff']:['#f2c14e','#fff3c4'];
+    const add=h=>{const e=document.createElement('div');e.innerHTML=h;const n=e.firstChild;sl.appendChild(n);setTimeout(()=>n.remove(),1700);return n};
+    add(`<div class="fx-ring${ur?' rb':''}"></div>`);sl.querySelector('.fl').insertAdjacentHTML('beforeend','<div class="fx-sweep"></div>');setTimeout(()=>{const w=sl.querySelector('.fx-sweep');w&&w.remove()},1000);
+    add(`<div class="fx-tag ${c.r}">${ur?'UR!!':'SSR!'}</div>`);
+    for(let k=0;k<(ur?22:12);k++){const a=Math.random()*Math.PI*2,d=70+Math.random()*90;add(`<i class="fx-spark" style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--d:${(.7+Math.random()*.6).toFixed(2)}s;--c:${cols[k%cols.length]}"></i>`)}});
+  if(any===3){const f=document.createElement('div');f.className='urflash';document.body.appendChild(f);setTimeout(()=>f.remove(),500);sfx('urhit');setTimeout(()=>$('v-duel').classList.remove('urdark'),1400)}
+  else if(any===2)sfx('ssrhit');
+}
 async function reveal(){
   D.phase='show';$('pick').hidden=true;$('waitBox').hidden=true;$('show').hidden=false;$('next').hidden=true;$('res').textContent='';$('res').className='res';
-  const [A,B]=D.p,w0=[A.w,B.w];const r=resolve();const w1=[A.w,B.w];A.w=w0[0];B.w=w0[1];score();
+  const [A,B]=D.p,w0=[A.w,B.w],c0=[A.cost,B.cost];const r=resolve();const w1=[A.w,B.w],c1=[A.cost,B.cost];A.w=w0[0];B.w=w0[1];A.cost=c0[0];B.cost=c0[1];score();
   if(r.fa==='more'){const c=D.rest.shift();if(c){A.hand.push(c);send({t:'draw',round:D.round,card:c});r.notes.push(`おかわり：「${c.n}」が手札に入った`)}else r.notes.push('おかわりできるカードがなかった')}
-  if(r.fb==='more')r.notes.push(`${B.n}はおかわりで1枚引いた`);
+  if(r.fb==='more'){r.notes.push(`${B.n}はおかわりで1枚引いた`);if(net&&net.cpu){const c=net.rest.shift();if(c)B.hand.push(c)}}
   const vals=[r.va,r.vb];
   $('arena').className='arena';
   $('arena').innerHTML=[A,B].map((p,i)=>`<div class="slot" id="sl${i}"><div class="who">${esc(p.n)}</div><div class="fl"><div class="bk"><span>？</span></div>${card(p.pick)}</div><div class="val">♥ <span id="v${i}">0</span></div><div class="hbox" id="hb${i}">${hearts(0,10,0)}</div><small style="color:var(--mute)">コスト ${p.pick.c} 使用</small></div>`).join('');
   await wait(350);$('res').textContent='せーの……';sfx('drum');
-  await wait(450);document.querySelectorAll('#arena .fl').forEach(f=>f.classList.add('open'));buzz(20);sfx('flip');$('res').textContent='オープン！';
+  const RK={N:0,R:1,SSR:2,UR:3},top=Math.max(RK[A.pick.r]||0,RK[B.pick.r]||0);
+  if(top===3){$('v-duel').classList.add('urdark');document.querySelectorAll('#arena .fl').forEach(f=>f.classList.add('charge'));sfx('urcharge');buzz([30,60,30,60,30]);await wait(1100);document.querySelectorAll('#arena .fl').forEach(f=>f.classList.remove('charge'))}
+  else await wait(450);
+  document.querySelectorAll('#arena .fl').forEach(f=>f.classList.add('open'));buzz(20);sfx('flip');$('res').textContent='オープン！';
+  await wait(380);rareFx([A.pick,B.pick]);
   await wait(700);
   const steps=Math.max(vals[0],vals[1],1);
   for(let k=1;k<=steps;k++){[0,1].forEach(i=>{const v=Math.min(k,vals[i]);$('v'+i).textContent=v;$('hb'+i).innerHTML=hearts(v,10,D.p[i].pick.p)});sfx('heart',k);await wait(Math.max(40,320/steps))}
   if(r.notes.length){$('res').textContent=r.notes.join('、');await wait(1200)}
-  A.w=w1[0];B.w=w1[1];
+  A.w=w1[0];B.w=w1[1];A.cost=c1[0];B.cost=c1[1];
   sfx(r.w<0?'draw':r.w===0?'win':'lose');
   if(r.w<0){$('arena').classList.add('draw');$('res').textContent='引き分け！';$('res').classList.add('big')}
   else{
     const W=$('sl'+r.w),L=$('sl'+(1-r.w));W.classList.add('win');L.classList.add('lose');
     // 自分のカードにだけ「WIN!」か「LOSE…」を出す
     const mine=$('sl0');
-    mine.insertAdjacentHTML('beforeend',r.w===0?`<div class="stamp">${r.pts>1?'2勝分!':'WIN!'}</div>`:`<div class="stamp lose">LOSE…</div>`);
+    mine.insertAdjacentHTML('beforeend',r.w===0?`<div class="stamp">${r.pts>1?r.pts+'勝分!':'WIN!'}</div>`:`<div class="stamp lose">LOSE…</div>`);
     if(r.w===0){confetti(W,36);buzz([40,40,80])}else buzz(60);
-    $('res').textContent=r.w===0?`あなたの勝ち！${r.pts>1?'（2勝分）':''}`:`あなたの負け…${r.pts>1?'（対戦相手に2勝分）':''}`;$('res').classList.add('big',r.w===0?'me':'op');
+    $('res').textContent=r.w===0?`あなたの勝ち！${r.pts>1?`（${r.pts}勝分）`:''}`:`あなたの負け…${r.pts>1?`（対戦相手に${r.pts}勝分）`:''}`;$('res').classList.add('big',r.w===0?'me':'op');
   }
   score();
   const pl=r.w>=0?$('p'+r.w):null;if(pl){pl.classList.add('bump');setTimeout(()=>pl.classList.remove('bump'),700)}
@@ -869,7 +1091,7 @@ function quit(){$('vict').classList.remove('on');D=null;net&&net.close();net=nul
  const guideRO=new ResizeObserver(place);guideRO.observe(g);}
 
 /* ---- 管理画面（#admin） ---- */
-$('aFx').innerHTML=Object.entries(FX).map(([k,f])=>`<option value="${k}">${esc(f.n)}</option>`).join('');
+$('aFx').innerHTML=Object.entries(FX).filter(([k])=>k!=='god').map(([k,f])=>`<option value="${k}">${esc(f.n)}</option>`).join('');
 let preUrl='';
 function admPrev(){
   const fx=$('aFx').value,f=fxOf(fx),rg=f.range;
@@ -921,6 +1143,7 @@ function route(){
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));
   document.querySelectorAll('nav a').forEach(a=>a.dataset.v===ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(ok==='box')box();
+  if(ok==='duel')deckInfo();
 }
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>sfx('tap')));
 addEventListener('hashchange',route);route();ui();
