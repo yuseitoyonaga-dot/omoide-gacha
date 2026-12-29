@@ -1,8 +1,8 @@
 // 思い出ガチャ：オフラインでも開けるようにするための仕組み
-const V='omoide-v5';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./icon-maskable-512.png'];
+const V='omoide-v6';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192-v2.png','./icon-512-v2.png','./apple-touch-icon-v2.png','./icon-maskable-512-v2.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='omoide-img').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='omoide-img'&&k!=='omoide-bgm1').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
@@ -11,6 +11,11 @@ self.addEventListener('fetch',e=>{
   // 写真：一度見たらスマホに残す
   if(u.hostname==='res.cloudinary.com'){
     e.respondWith(caches.open('omoide-img').then(async c=>{const hit=await c.match(e.request);if(hit)return hit;const r=await fetch(e.request);if(r.ok||r.type==='opaque')c.put(e.request,r.clone());return r}));
+    return;
+  }
+  // BGM：一度聞いたらスマホに残す（曲を替えたら omoide-bgm1 の数字を上げる）
+  if(u.origin===location.origin&&u.pathname.endsWith('.mp3')){
+    e.respondWith(caches.open('omoide-bgm1').then(async c=>{const hit=await c.match(e.request.url);if(hit)return hit;const r=await fetch(e.request);if(r.status===200)c.put(e.request.url,r.clone()).catch(()=>{});return r}));
     return;
   }
   // アプリ本体：ネット優先、つながらなければ保存済み
